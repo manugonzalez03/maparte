@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap');
+/* Las tipografías se cargan en index.html */
 
 
 /* =========================
@@ -250,9 +250,24 @@ input[type="color"]::-moz-color-swatch {
    FORMA DEL MAPA
 ========================= */
 
-.shape-options {
+.shape-options,
+.marker-options {
     display: flex;
     gap: 6px;
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.two-columns input {
+    padding: 12px 8px;
+}
+
+.marker-color {
+    margin-top: 15px;
 }
 
 .shape-option {
@@ -485,7 +500,6 @@ input[type="color"]::-moz-color-swatch {
 
 #sky {
     position: absolute;
-    background: #111827;
 }
 
 
@@ -510,11 +524,11 @@ input[type="color"]::-moz-color-swatch {
     user-select: none;
 }
 
-#posterTitle,
-#coordinates {
+.poster-text {
     cursor: move;
     pointer-events: auto;
     touch-action: none;
+    font-family: var(--font, "Poppins"), sans-serif;
 }
 
 #posterTitle {
@@ -526,10 +540,28 @@ input[type="color"]::-moz-color-swatch {
     color: #333333;
 }
 
+#posterSubtitle {
+    font-size: calc(var(--pb) * 0.028);
+    font-weight: 400;
+    letter-spacing: calc(var(--pb) * 0.003);
+    padding-left: calc(var(--pb) * 0.003);
+    color: #888888;
+}
+
 #coordinates {
-    font-size: calc(var(--pb) * 0.024);
+    font-size: calc(var(--pb) * 0.022);
     font-weight: 400;
     color: #888888;
+}
+
+/* Marcador sobre el mapa (vista previa) */
+.marker-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    pointer-events: none;
+    overflow: visible;
 }
 
 .poster-info .credit {

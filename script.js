@@ -5,6 +5,12 @@
    (no con píxeles fijos). La vista previa y el archivo final
    usan las MISMAS funciones de diseño, solo que a distinta
    escala. Así lo que ves es exactamente lo que se imprime.
+
+   Archivos:
+   - script.js  → esta app (panel, mapa, textos, exportación)
+   - sky.js     → motor del mapa estelar
+   - data/      → datos de estrellas y constelaciones
+   - vendor/    → zona horaria a partir de coordenadas
 ============================================================ */
 
 
@@ -30,37 +36,70 @@ const DPI_STEPS = [300, 200, 150];
 // Lado máximo del lienzo del mapa al exportar (límite seguro de memoria)
 const MAX_MAP_CANVAS = 8192;
 
-// Paletas prearmadas
+// Paletas prearmadas para cada modo
 const PALETTES = {
-    maparte: { background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
-    logo:    { background: "#FFFFFF", terrain: "#F1F7F6", water: "#F6A9C2", road: "#27AAA8", text: "#27AAA8", coords: "#F48FB1" },
-    arena:   { background: "#F4EDE4", terrain: "#EADFD2", water: "#8FB9C9", road: "#7A5C48", text: "#4A3B31", coords: "#9A8778" },
-    byn:     { background: "#FFFFFF", terrain: "#FFFFFF", water: "#D6D6D6", road: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
-    noche:   { background: "#1F2430", terrain: "#2A3142", water: "#3E5C76", road: "#E8C07D", text: "#F2E9DC", coords: "#B8B0A6" }
+    geo: {
+        maparte: { name: "Maparte",        background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
+        logo:    { name: "Verde agua",     background: "#FFFFFF", terrain: "#F1F7F6", water: "#F6A9C2", road: "#27AAA8", text: "#27AAA8", coords: "#F48FB1" },
+        arena:   { name: "Arena",          background: "#F4EDE4", terrain: "#EADFD2", water: "#8FB9C9", road: "#7A5C48", text: "#4A3B31", coords: "#9A8778" },
+        byn:     { name: "Blanco y negro", background: "#FFFFFF", terrain: "#FFFFFF", water: "#D6D6D6", road: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
+        noche:   { name: "Noche",          background: "#1F2430", terrain: "#2A3142", water: "#3E5C76", road: "#E8C07D", text: "#F2E9DC", coords: "#B8B0A6" }
+    },
+    star: {
+        maparte: { name: "Maparte",        background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
+        noche:   { name: "Noche profunda", background: "#0F1626", sky: "#0F1626", stars: "#FFFFFF", lines: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
+        clasico: { name: "Clásico",        background: "#FFFFFF", sky: "#111827", stars: "#FFFFFF", lines: "#9AA6B8", text: "#1A1A1A", coords: "#777777" },
+        logo:    { name: "Verde agua",     background: "#F1F7F6", sky: "#1F5E63", stars: "#FFFFFF", lines: "#F6A9C2", text: "#27AAA8", coords: "#5E9C99" },
+        dorado:  { name: "Dorado",         background: "#14213D", sky: "#14213D", stars: "#F5D58A", lines: "#B9975B", text: "#F5D58A", coords: "#B9975B" }
+    }
 };
 
-// Diseño de la lámina, en proporciones.
-// "B" es el lado menor de la lámina; "H" es el alto.
+// Colores que comparten los dos modos (cada modo guarda los suyos)
+const SHARED_COLOR_KEYS = ["background", "text", "coords"];
+
+// Diseño de la lámina. "B" es el lado menor de la lámina.
 const LAYOUT = {
     margin: 0.08,          // margen lateral del mapa (× B)
-    topReserve: 0.14,      // espacio libre arriba del mapa (× H)
-    bottomReserve: 0.15,   // espacio libre abajo del mapa (× H)
+    topReserve: 0.2,       // espacio arriba del mapa, para título y subtítulo (× B)
+    bottomReserve: 0.17,   // espacio abajo del mapa, para coordenadas (× B)
     fullInset: 0.025,      // borde en modo "Completo" (× B)
-    titleSize: 0.064,      // tamaño del título (× B)
-    titleSpacing: 0.01,    // espacio entre letras del título (× B)
-    coordsSize: 0.024,     // tamaño de las coordenadas (× B)
     creditSize: 0.0125,    // tamaño del crédito de OpenStreetMap (× B)
     creditRight: 0.03,     // distancia del crédito al borde derecho (× B)
     creditBottom: 0.025,   // distancia del crédito al borde inferior (× B)
-    font: "Poppins"
+    markerSize: 0.05       // alto del marcador (× B)
+};
+
+// Estilo de cada texto de la lámina (tamaños × B)
+const TEXT_STYLES = {
+    title:    { size: 0.064, spacing: 0.01,  weight: 700 },
+    subtitle: { size: 0.028, spacing: 0.003, weight: 400 },
+    coords:   { size: 0.022, spacing: 0,     weight: 400 }
+};
+
+// Posición inicial de los textos: x como fracción del ancho,
+// y como distancia desde arriba (o desde abajo) en unidades de B
+const DEFAULT_TEXT_LAYOUT = {
+    title:    { x: 0.5, top: 0.085 },
+    subtitle: { x: 0.5, top: 0.145 },
+    coords:   { x: 0.5, bottom: 0.095 }
 };
 
 const CREDIT_TEXT = "© OpenStreetMap contributors · © OpenMapTiles";
 
-// Posiciones iniciales de los textos (centro, como fracción de ancho y alto)
-const DEFAULT_TEXT_POSITIONS = {
-    title:  { x: 0.5, y: 0.07 },
-    coords: { x: 0.5, y: 0.925 }
+// Formas del marcador (dibujos en una caja de 24 × 24, con su punto de apoyo)
+const MARKERS = {
+    heart: {
+        path: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
+        anchor: [12, 12]
+    },
+    pin: {
+        path: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
+        anchor: [12, 22]
+    },
+    dot: {
+        path: "M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14z",
+        anchor: [12, 12]
+    }
 };
 
 
@@ -73,6 +112,8 @@ const $ = (id) => document.getElementById(id);
 const cityInput = $("city");
 const searchButton = $("searchButton");
 const titleInput = $("mapTitle");
+const subtitleInput = $("mapSubtitle");
+const fontSelect = $("fontFamily");
 
 const paletteSelect = $("palette");
 const colorInputs = {
@@ -80,9 +121,14 @@ const colorInputs = {
     terrain: $("terrainColor"),
     water: $("waterColor"),
     road: $("roadColor"),
+    sky: $("skyColor"),
+    stars: $("starColor"),
+    lines: $("lineColor"),
     text: $("textColor"),
     coords: $("coordinatesColor")
 };
+const roadWidthSelect = $("roadWidth");
+const markerColorInput = $("markerColor");
 
 const showCoordinates = $("showCoordinates");
 const resetTextPosition = $("resetTextPosition");
@@ -92,24 +138,31 @@ const posterOrientation = $("posterOrientation");
 const exportFormat = $("exportFormat");
 const generateButton = $("generateButton");
 const exportStatus = $("exportStatus");
+const copyLinkButton = $("copyLinkButton");
 
 const preview = $("preview");
 const poster = $("poster");
 const mapFrame = $("mapFrame");
-const posterTitle = $("posterTitle");
-const coordinates = $("coordinates");
+const sky = $("sky");
+const markerPreview = $("markerPreview");
+const markerPath = $("markerPath");
+const credit = $("credit");
+
+const textElements = {
+    title: $("posterTitle"),
+    subtitle: $("posterSubtitle"),
+    coords: $("coordinates")
+};
 
 const geographicMode = $("geographicMode");
 const starMode = $("starMode");
-const geographicControls = $("geographicControls");
-const starControls = $("starControls");
-const sky = $("sky");
 
-const starCityInput = $("starCity");
 const starDate = $("starDate");
 const starTime = $("starTime");
-const starTitle = $("starTitle");
-const starGenerateButton = $("starGenerateButton");
+const timeZoneHelp = $("timeZoneHelp");
+const showConstellations = $("showConstellations");
+const showConstellationNames = $("showConstellationNames");
+const showGrid = $("showGrid");
 
 
 /* =========================
@@ -117,12 +170,15 @@ const starGenerateButton = $("starGenerateButton");
 ========================= */
 
 const state = {
-    mode: "geo",                 // "geo" | "star"
-    shape: "rect",               // forma del mapa geográfico
-    starShape: "square",         // forma del mapa estelar
-    lat: -43.2533,
-    lng: -65.3094,
-    textPos: structuredClone(DEFAULT_TEXT_POSITIONS),
+    mode: "geo",                         // "geo" | "star"
+    shape: "rect",
+    place: { lat: -43.2533, lng: -65.3094, name: "Trelew", region: "Chubut, Argentina" },
+    timeZone: null,
+    marker: { type: "none", lat: -43.2533, lng: -65.3094 },
+    textPos: null,                       // se calcula al iniciar
+    palette: { geo: "maparte", star: "maparte" },
+    sharedColors: { geo: null, star: null },
+    subtitleCustom: false,               // true si la persona escribió su propio subtítulo
     exporting: false
 };
 
@@ -136,6 +192,7 @@ function getColors() {
     for (const key in colorInputs) {
         colors[key] = colorInputs[key].value;
     }
+    colors.marker = markerColorInput.value;
     return colors;
 }
 
@@ -143,6 +200,15 @@ function formatCoordinates(lat, lng) {
     const ns = lat < 0 ? "S" : "N";
     const eo = lng < 0 ? "O" : "E";
     return `${Math.abs(lat).toFixed(4)}° ${ns} · ${Math.abs(lng).toFixed(4)}° ${eo}`;
+}
+
+function formatStarMoment() {
+    if (!starDate.value) return "";
+    const [y, m, d] = starDate.value.split("-").map(Number);
+    const fecha = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("es-AR", {
+        day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+    });
+    return `${fecha} · ${starTime.value || "22:00"} h`;
 }
 
 function slugify(text) {
@@ -159,7 +225,6 @@ function setStatus(message, isError = false) {
     exportStatus.classList.toggle("error", isError);
 }
 
-// Medidas de la lámina en mm, según tamaño y orientación
 function getPosterMm() {
     const size = POSTER_SIZES[posterSizeSelect.value];
     if (posterOrientation.value === "horizontal") {
@@ -168,14 +233,19 @@ function getPosterMm() {
     return { w: size.w, h: size.h, label: size.label };
 }
 
-function currentShape() {
-    return state.mode === "star" ? state.starShape : state.shape;
+function currentFont() {
+    return fontSelect.value || "Poppins";
+}
+
+function todayString() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 
 /* =========================
    DISEÑO DE LA LÁMINA
-   Devuelve el rectángulo del mapa para una lámina de W × H
 ========================= */
 
 function computeMapRect(W, H, shape) {
@@ -187,81 +257,65 @@ function computeMapRect(W, H, shape) {
     }
 
     const margin = B * LAYOUT.margin;
-    const top = H * LAYOUT.topReserve;
+    const top = B * LAYOUT.topReserve;
     const availW = W - 2 * margin;
-    const availH = H * (1 - LAYOUT.topReserve - LAYOUT.bottomReserve);
+    const availH = H - top - B * LAYOUT.bottomReserve;
 
     if (shape === "square" || shape === "circle") {
         const side = Math.min(availW, availH);
-        return {
-            x: (W - side) / 2,
-            y: top + (availH - side) / 2,
-            w: side,
-            h: side
-        };
+        return { x: (W - side) / 2, y: top + (availH - side) / 2, w: side, h: side };
     }
 
-    // Rectangular
     return { x: margin, y: top, w: availW, h: availH };
+}
+
+// Posiciones por defecto de los textos, como fracción de la lámina
+function defaultTextPositions() {
+    const mm = getPosterMm();
+    const H = mm.h / Math.min(mm.w, mm.h);   // alto en unidades de B
+    const positions = {};
+    for (const key in DEFAULT_TEXT_LAYOUT) {
+        const d = DEFAULT_TEXT_LAYOUT[key];
+        const yB = d.top !== undefined ? d.top : H - d.bottom;
+        positions[key] = { x: d.x, y: yB / H };
+    }
+    return positions;
 }
 
 
 /* =========================
-   ESTILO DEL MAPA
-   Estilo propio y mínimo: solo terreno, agua y calles,
-   sin etiquetas ni colores ajenos (parques, edificios…).
+   ESTILO DEL MAPA GEOGRÁFICO
+   Solo terreno, agua y calles: sin etiquetas ni colores ajenos.
 ========================= */
 
-// Grosor de calles según el zoom (en píxeles de pantalla)
+// Grosor de calles según el zoom: pares [zoom, grosor]
 const ROAD_GROUPS = [
-    {
-        id: "roads-paths",
-        classes: ["path", "track"],
-        minzoom: 14,
-        width: ["interpolate", ["exponential", 1.5], ["zoom"], 14, 0.3, 18, 1.5]
-    },
-    {
-        id: "roads-minor",
-        classes: ["minor", "service"],
-        minzoom: 11,
-        width: ["interpolate", ["exponential", 1.5], ["zoom"], 11, 0.3, 14, 1, 16, 2.5, 18, 7]
-    },
-    {
-        id: "roads-medium",
-        classes: ["secondary", "tertiary"],
-        minzoom: 8,
-        width: ["interpolate", ["exponential", 1.5], ["zoom"], 8, 0.3, 12, 1, 14, 2, 16, 4, 18, 10]
-    },
-    {
-        id: "roads-major",
-        classes: ["motorway", "trunk", "primary"],
-        minzoom: 5,
-        width: ["interpolate", ["exponential", 1.5], ["zoom"], 5, 0.4, 10, 1.2, 14, 3, 16, 6, 18, 14]
-    }
+    { id: "roads-paths",  classes: ["path", "track"],                minzoom: 14, stops: [[14, 0.3], [18, 1.5]] },
+    { id: "roads-minor",  classes: ["minor", "service"],             minzoom: 11, stops: [[11, 0.3], [14, 1], [16, 2.5], [18, 7]] },
+    { id: "roads-medium", classes: ["secondary", "tertiary"],        minzoom: 8,  stops: [[8, 0.3], [12, 1], [14, 2], [16, 4], [18, 10]] },
+    { id: "roads-major",  classes: ["motorway", "trunk", "primary"], minzoom: 5,  stops: [[5, 0.4], [10, 1.2], [14, 3], [16, 6], [18, 14]] }
 ];
 
 const NOT_TUNNEL = ["!=", ["get", "brunnel"], "tunnel"];
 
-function buildMapStyle(colors) {
+function roadWidthExpression(group, factor) {
+    const expression = ["interpolate", ["exponential", 1.5], ["zoom"]];
+    group.stops.forEach(function (stop) {
+        expression.push(stop[0], stop[1] * factor);
+    });
+    return expression;
+}
+
+function buildMapStyle(colors, widthFactor) {
     const layers = [
+        { id: "background", type: "background", paint: { "background-color": colors.terrain } },
         {
-            id: "background",
-            type: "background",
-            paint: { "background-color": colors.terrain }
-        },
-        {
-            id: "water",
-            type: "fill",
-            source: "omt",
-            "source-layer": "water",
+            id: "water", type: "fill", source: "omt", "source-layer": "water",
             filter: NOT_TUNNEL,
             paint: { "fill-color": colors.water }
         },
         {
-            id: "waterway",
-            type: "line",
-            source: "omt",
-            "source-layer": "waterway",
+            id: "waterway", type: "line", source: "omt", "source-layer": "waterway",
             filter: NOT_TUNNEL,
             layout: { "line-cap": "round", "line-join": "round" },
             paint: {
@@ -273,14 +327,11 @@ function buildMapStyle(colors) {
 
     ROAD_GROUPS.forEach(function (group) {
         layers.push({
-            id: group.id,
-            type: "line",
-            source: "omt",
-            "source-layer": "transportation",
+            id: group.id, type: "line", source: "omt", "source-layer": "transportation",
             minzoom: group.minzoom,
             filter: ["all", ["match", ["get", "class"], group.classes, true, false], NOT_TUNNEL],
             layout: { "line-cap": "round", "line-join": "round" },
-            paint: { "line-color": colors.road, "line-width": group.width }
+            paint: { "line-color": colors.road, "line-width": roadWidthExpression(group, widthFactor) }
         });
     });
 
@@ -302,14 +353,53 @@ function buildMapStyle(colors) {
 
 
 /* =========================
+   LINK DEL DISEÑO
+   Todo el diseño se guarda en la dirección (después de #),
+   así se puede recargar, retomar o compartir.
+========================= */
+
+function encodeDesign(design) {
+    const bytes = new TextEncoder().encode(JSON.stringify(design));
+    let binary = "";
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeDesign(text) {
+    const base64 = text.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function readDesignFromUrl() {
+    const match = location.hash.match(/^#d=(.+)$/);
+    if (!match) return null;
+    try {
+        return decodeDesign(match[1]);
+    } catch (error) {
+        console.warn("El link del diseño no se pudo leer:", error);
+        return null;
+    }
+}
+
+const savedDesign = readDesignFromUrl();
+
+
+/* =========================
    MAPA GEOGRÁFICO
 ========================= */
 
+const initialView = savedDesign && savedDesign.view
+    ? savedDesign.view
+    : { lng: state.place.lng, lat: state.place.lat, zoom: 13, bearing: 0 };
+
 const map = new maplibregl.Map({
     container: "map",
-    style: buildMapStyle(getColors()),
-    center: [state.lng, state.lat],
-    zoom: 13,
+    style: buildMapStyle(getColors(), Number(roadWidthSelect.value)),
+    center: [initialView.lng, initialView.lat],
+    zoom: initialView.zoom,
+    bearing: initialView.bearing || 0,
     // El crédito de OpenStreetMap ya va impreso en la lámina (abajo a la derecha)
     attributionControl: false
 });
@@ -320,28 +410,58 @@ map.on("error", function (event) {
     console.warn("Aviso del mapa:", event && event.error ? event.error.message : event);
 });
 
-// Las coordenadas siguen al centro del mapa cuando lo movés
+map.on("move", updateMarkerPreview);
+
 map.on("moveend", function () {
-    const center = map.getCenter();
-    state.lat = center.lat;
-    state.lng = center.lng;
-    coordinates.textContent = formatCoordinates(state.lat, state.lng);
+    if (state.mode === "geo") {
+        updateCoordinatesText();
+    }
+    scheduleSave();
+});
+
+map.on("click", function (event) {
+    if (state.marker.type === "none") return;
+    state.marker.lng = event.lngLat.lng;
+    state.marker.lat = event.lngLat.lat;
+    updateMarkerPreview();
+    scheduleSave();
 });
 
 
 /* =========================
-   COLORES
+   COLORES Y PALETAS
 ========================= */
+
+function fillPaletteOptions() {
+    const palettes = PALETTES[state.mode];
+    paletteSelect.innerHTML = "";
+    Object.keys(palettes).forEach(function (key) {
+        paletteSelect.add(new Option(palettes[key].name, key));
+    });
+    paletteSelect.add(new Option("Personalizada", "custom"));
+    paletteSelect.value = state.palette[state.mode];
+}
+
+function applyPalette(name) {
+    const palette = PALETTES[state.mode][name];
+    if (!palette) return;
+    for (const key in palette) {
+        if (colorInputs[key]) colorInputs[key].value = palette[key];
+    }
+    applyColors();
+}
 
 function applyColors() {
     const colors = getColors();
 
     poster.style.backgroundColor = colors.background;
-    posterTitle.style.color = colors.text;
-    coordinates.style.color = colors.coords;
-    $("credit").style.color = colors.coords;
+    textElements.title.style.color = colors.text;
+    textElements.subtitle.style.color = colors.coords;
+    textElements.coords.style.color = colors.coords;
+    credit.style.color = colors.coords;
+    markerPath.setAttribute("fill", colors.marker);
 
-    // Si el mapa todavía está cargando, los colores se aplican en el evento "load"
+    // Si el mapa todavía está cargando, se reintenta en el evento "load"
     try {
         map.setPaintProperty("background", "background-color", colors.terrain);
         map.setPaintProperty("water", "fill-color", colors.water);
@@ -350,33 +470,43 @@ function applyColors() {
             map.setPaintProperty(group.id, "line-color", colors.road);
         });
     } catch (error) { /* se reintenta al cargar */ }
+
+    requestSkyDraw();
 }
 
-function applyPalette(name) {
-    const palette = PALETTES[name];
-    if (!palette) return;
-    for (const key in palette) {
-        colorInputs[key].value = palette[key];
-    }
-    applyColors();
+function applyRoadWidth() {
+    const factor = Number(roadWidthSelect.value);
+    try {
+        ROAD_GROUPS.forEach(function (group) {
+            map.setPaintProperty(group.id, "line-width", roadWidthExpression(group, factor));
+        });
+    } catch (error) { /* se reintenta al cargar */ }
 }
 
 paletteSelect.addEventListener("change", function () {
+    state.palette[state.mode] = paletteSelect.value;
     applyPalette(paletteSelect.value);
 });
 
 Object.values(colorInputs).forEach(function (input) {
     input.addEventListener("input", function () {
         paletteSelect.value = "custom";
+        state.palette[state.mode] = "custom";
         applyColors();
     });
 });
 
-map.on("load", applyColors);
+markerColorInput.addEventListener("input", applyColors);
+roadWidthSelect.addEventListener("change", applyRoadWidth);
+
+map.on("load", function () {
+    applyColors();
+    applyRoadWidth();
+});
 
 
 /* =========================
-   BÚSQUEDA
+   BÚSQUEDA DE LUGARES
    Usa el servicio público Nominatim de OpenStreetMap.
    Su política pide como máximo 1 búsqueda por segundo:
    el botón se bloquea mientras busca. Antes de abrir la
@@ -393,7 +523,7 @@ async function searchPlace(query) {
     lastSearchTime = Date.now();
 
     const url =
-        "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=" +
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=es&q=" +
         encodeURIComponent(query);
 
     const response = await fetch(url);
@@ -404,31 +534,46 @@ async function searchPlace(query) {
     return data.length ? data[0] : null;
 }
 
+function regionFrom(place) {
+    const address = place.address || {};
+    const parts = [address.state || address.region || address.county, address.country].filter(Boolean);
+    return parts.join(", ");
+}
+
 searchButton.addEventListener("click", async function () {
-    const city = cityInput.value.trim();
-    if (!city || searchButton.disabled) return;
+    const query = cityInput.value.trim();
+    if (!query || searchButton.disabled) return;
 
     searchButton.disabled = true;
     searchButton.textContent = "Buscando…";
 
     try {
-        const place = await searchPlace(city);
+        const place = await searchPlace(query);
 
         if (!place) {
             alert("No se encontró el lugar. Probá agregando la provincia o el país.");
             return;
         }
 
-        state.lat = parseFloat(place.lat);
-        state.lng = parseFloat(place.lon);
+        state.place = {
+            lat: parseFloat(place.lat),
+            lng: parseFloat(place.lon),
+            name: place.name || query,
+            region: regionFrom(place)
+        };
+        state.marker.lat = state.place.lat;
+        state.marker.lng = state.place.lng;
+        updateTimeZone();
 
-        map.jumpTo({ center: [state.lng, state.lat], zoom: 13 });
+        map.jumpTo({ center: [state.place.lng, state.place.lat], zoom: 13 });
 
-        const name = (place.name || city).toUpperCase();
-        posterTitle.textContent = name;
-        titleInput.value = name;
-        coordinates.textContent = formatCoordinates(state.lat, state.lng);
+        titleInput.value = state.place.name.toUpperCase();
+        updateTitle();
+        refreshAutoSubtitle();
+        updateCoordinatesText();
         resetTextPositions();
+        requestSkyDraw();
+        scheduleSave();
 
     } catch (error) {
         console.error(error);
@@ -450,19 +595,51 @@ cityInput.addEventListener("keydown", function (event) {
    TEXTOS
 ========================= */
 
-titleInput.addEventListener("input", function () {
-    posterTitle.textContent = titleInput.value.toUpperCase();
-});
+function updateTitle() {
+    textElements.title.textContent = titleInput.value.toUpperCase();
+}
 
-starTitle.addEventListener("input", function () {
-    if (state.mode === "star") {
-        posterTitle.textContent = starTitle.value.toUpperCase();
+function updateSubtitle() {
+    textElements.subtitle.textContent = subtitleInput.value;
+    textElements.subtitle.hidden = !subtitleInput.value.trim();
+}
+
+// Subtítulo automático: la región en el mapa geográfico, la fecha en el estelar
+function refreshAutoSubtitle() {
+    if (state.subtitleCustom) return;
+    subtitleInput.value = state.mode === "star" ? formatStarMoment() : state.place.region;
+    updateSubtitle();
+}
+
+function updateCoordinatesText() {
+    let lat = state.place.lat;
+    let lng = state.place.lng;
+    if (state.mode === "geo") {
+        const center = map.getCenter();
+        lat = center.lat;
+        lng = center.lng;
     }
+    textElements.coords.textContent = formatCoordinates(lat, lng);
+}
+
+function updateCoordinatesVisibility() {
+    textElements.coords.hidden = !showCoordinates.checked;
+}
+
+function applyFont() {
+    poster.style.setProperty("--font", `"${currentFont()}"`);
+    requestSkyDraw();
+}
+
+titleInput.addEventListener("input", updateTitle);
+
+subtitleInput.addEventListener("input", function () {
+    state.subtitleCustom = subtitleInput.value.trim() !== "";
+    updateSubtitle();
 });
 
-showCoordinates.addEventListener("change", function () {
-    coordinates.hidden = state.mode !== "geo" || !showCoordinates.checked;
-});
+showCoordinates.addEventListener("change", updateCoordinatesVisibility);
+fontSelect.addEventListener("change", applyFont);
 
 
 /* =========================
@@ -474,17 +651,16 @@ showCoordinates.addEventListener("change", function () {
 function placeTexts() {
     const W = poster.clientWidth;
     const H = poster.clientHeight;
-
-    posterTitle.style.left = state.textPos.title.x * W + "px";
-    posterTitle.style.top = state.textPos.title.y * H + "px";
-
-    coordinates.style.left = state.textPos.coords.x * W + "px";
-    coordinates.style.top = state.textPos.coords.y * H + "px";
+    for (const key in textElements) {
+        textElements[key].style.left = state.textPos[key].x * W + "px";
+        textElements[key].style.top = state.textPos[key].y * H + "px";
+    }
 }
 
 function resetTextPositions() {
-    state.textPos = structuredClone(DEFAULT_TEXT_POSITIONS);
+    state.textPos = defaultTextPositions();
     placeTexts();
+    scheduleSave();
 }
 
 function makeDraggable(element, key) {
@@ -498,11 +674,8 @@ function makeDraggable(element, key) {
         element.setPointerCapture(event.pointerId);
 
         const posterRect = poster.getBoundingClientRect();
-        const centerX = state.textPos[key].x * posterRect.width;
-        const centerY = state.textPos[key].y * posterRect.height;
-
-        offsetX = event.clientX - posterRect.left - centerX;
-        offsetY = event.clientY - posterRect.top - centerY;
+        offsetX = event.clientX - posterRect.left - state.textPos[key].x * posterRect.width;
+        offsetY = event.clientY - posterRect.top - state.textPos[key].y * posterRect.height;
 
         event.preventDefault();
     });
@@ -525,26 +698,146 @@ function makeDraggable(element, key) {
     });
 
     function stop(event) {
+        if (!dragging) return;
         dragging = false;
         element.classList.remove("dragging");
         try {
             element.releasePointerCapture(event.pointerId);
         } catch (error) { /* nada */ }
+        scheduleSave();
     }
 
     element.addEventListener("pointerup", stop);
     element.addEventListener("pointercancel", stop);
 }
 
-makeDraggable(posterTitle, "title");
-makeDraggable(coordinates, "coords");
+for (const key in textElements) {
+    makeDraggable(textElements[key], key);
+}
 resetTextPosition.addEventListener("click", resetTextPositions);
 
 
 /* =========================
+   MARCADOR
+========================= */
+
+function markerSizePreview() {
+    return Math.min(poster.clientWidth, poster.clientHeight) * LAYOUT.markerSize;
+}
+
+function updateMarkerPreview() {
+    const type = state.marker.type;
+    const visible = type !== "none" && state.mode === "geo";
+    markerPreview.toggleAttribute("hidden", !visible);
+    if (!visible) return;
+
+    const shape = MARKERS[type];
+    const size = markerSizePreview();
+    const point = map.project([state.marker.lng, state.marker.lat]);
+
+    markerPath.setAttribute("d", shape.path);
+    markerPath.setAttribute("fill-rule", "evenodd");
+    markerPreview.style.width = size + "px";
+    markerPreview.style.height = size + "px";
+    markerPreview.style.left = point.x - (shape.anchor[0] / 24) * size + "px";
+    markerPreview.style.top = point.y - (shape.anchor[1] / 24) * size + "px";
+}
+
+function drawMarker(ctx, x, y, size, type, color) {
+    const shape = MARKERS[type];
+    if (!shape) return;
+    const scale = size / 24;
+    ctx.save();
+    ctx.translate(x - shape.anchor[0] * scale, y - shape.anchor[1] * scale);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(shape.path), "evenodd");
+    ctx.restore();
+}
+
+document.querySelectorAll("[data-marker]").forEach(function (button) {
+    button.addEventListener("click", function () {
+        document.querySelectorAll("[data-marker]").forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+        state.marker.type = button.dataset.marker;
+
+        const on = state.marker.type !== "none";
+        $("markerColorRow").hidden = !on;
+        $("markerHelp").hidden = !on;
+        updateMarkerPreview();
+        scheduleSave();
+    });
+});
+
+
+/* =========================
+   MAPA ESTELAR
+========================= */
+
+function updateTimeZone() {
+    state.timeZone = Sky.timeZoneFor(state.place.lat, state.place.lng);
+    timeZoneHelp.textContent = state.timeZone
+        ? `Hora local de ${state.place.name} (zona ${state.timeZone.replace(/_/g, " ")}).`
+        : "Hora local del lugar elegido.";
+}
+
+function skyOptions() {
+    const colors = getColors();
+    return {
+        lat: state.place.lat,
+        lng: state.place.lng,
+        date: Sky.localToDate(starDate.value || todayString(), starTime.value, state.timeZone),
+        shape: state.shape,
+        colors: { sky: colors.sky, stars: colors.stars, lines: colors.lines },
+        showLines: showConstellations.checked,
+        showNames: showConstellationNames.checked,
+        showGrid: showGrid.checked,
+        font: currentFont()
+    };
+}
+
+let skyDrawPending = false;
+
+function requestSkyDraw() {
+    if (state.mode !== "star" || skyDrawPending) return;
+    skyDrawPending = true;
+    requestAnimationFrame(function () {
+        skyDrawPending = false;
+        drawSkyPreview();
+    });
+}
+
+function drawSkyPreview() {
+    const w = sky.clientWidth;
+    const h = sky.clientHeight;
+    if (!w || !h) return;
+
+    const ratio = window.devicePixelRatio || 1;
+    sky.width = Math.round(w * ratio);
+    sky.height = Math.round(h * ratio);
+
+    const ctx = sky.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const B = Math.min(poster.clientWidth, poster.clientHeight);
+    Sky.draw(ctx, { x: 0, y: 0, w: w, h: h }, B, skyOptions());
+}
+
+[starDate, starTime].forEach(function (input) {
+    input.addEventListener("change", function () {
+        refreshAutoSubtitle();
+        requestSkyDraw();
+    });
+});
+
+[showConstellations, showConstellationNames, showGrid].forEach(function (input) {
+    input.addEventListener("change", requestSkyDraw);
+});
+
+
+/* =========================
    VISTA PREVIA
-   Calcula el tamaño de la lámina en pantalla según el
-   formato elegido y ubica el mapa con computeMapRect.
 ========================= */
 
 function layoutPoster() {
@@ -567,11 +860,9 @@ function layoutPoster() {
     poster.style.width = W + "px";
     poster.style.height = H + "px";
     poster.style.setProperty("--pb", Math.min(W, H) + "px");
+    poster.classList.toggle("shape-circle", state.shape === "circle");
 
-    const shape = currentShape();
-    poster.classList.toggle("shape-circle", shape === "circle");
-
-    const rect = computeMapRect(W, H, shape);
+    const rect = computeMapRect(W, H, state.shape);
     [mapFrame, sky].forEach(function (el) {
         el.style.left = rect.x + "px";
         el.style.top = rect.y + "px";
@@ -581,9 +872,12 @@ function layoutPoster() {
 
     placeTexts();
     map.resize();
+    updateMarkerPreview();
+    requestSkyDraw();
 }
 
 new ResizeObserver(layoutPoster).observe(preview);
+
 [posterSizeSelect, posterOrientation, exportFormat].forEach(function (select) {
     select.addEventListener("change", function () {
         setStatus("");
@@ -591,34 +885,189 @@ new ResizeObserver(layoutPoster).observe(preview);
     });
 });
 
+document.querySelectorAll("[data-shape]").forEach(function (button) {
+    button.addEventListener("click", function () {
+        document.querySelectorAll("[data-shape]").forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+        state.shape = button.dataset.shape;
+        layoutPoster();
+        scheduleSave();
+    });
+});
+
 
 /* =========================
-   FORMAS DEL MAPA
+   MODOS
 ========================= */
 
-document.querySelectorAll(".shape-option").forEach(function (button) {
-    button.addEventListener("click", function () {
-        const group = button.closest(".shape-options");
-        group.querySelectorAll(".shape-option").forEach((b) => b.classList.remove("active"));
-        button.classList.add("active");
+function setMode(mode, initial = false) {
+    if (!initial) {
+        if (mode === state.mode) return;
+        // Cada modo recuerda sus propios colores de fondo y texto
+        state.sharedColors[state.mode] = {};
+        SHARED_COLOR_KEYS.forEach((k) => { state.sharedColors[state.mode][k] = colorInputs[k].value; });
+    }
 
-        if (button.closest("#starControls")) {
-            state.starShape = button.dataset.shape;
-        } else {
-            state.shape = button.dataset.shape;
+    state.mode = mode;
+
+    geographicMode.classList.toggle("active", mode === "geo");
+    starMode.classList.toggle("active", mode === "star");
+
+    document.querySelectorAll(".geo-only").forEach((el) => { el.hidden = mode !== "geo"; });
+    document.querySelectorAll(".star-only").forEach((el) => { el.hidden = mode !== "star"; });
+    mapFrame.hidden = mode !== "geo";
+    sky.hidden = mode !== "star";
+    credit.hidden = mode !== "geo";
+
+    fillPaletteOptions();
+
+    const saved = state.sharedColors[mode];
+    if (saved) {
+        SHARED_COLOR_KEYS.forEach((k) => { colorInputs[k].value = saved[k]; });
+        applyColors();
+    } else if (state.palette[mode] !== "custom") {
+        applyPalette(state.palette[mode]);
+    } else {
+        applyColors();
+    }
+
+    if (mode === "star" && !starDate.value) {
+        starDate.value = todayString();
+    }
+
+    refreshAutoSubtitle();
+    updateCoordinatesText();
+    layoutPoster();
+    scheduleSave();
+}
+
+geographicMode.addEventListener("click", () => setMode("geo"));
+starMode.addEventListener("click", () => setMode("star"));
+
+
+/* =========================
+   GUARDAR EL DISEÑO EN EL LINK
+========================= */
+
+function collectDesign() {
+    const center = map.getCenter();
+    const sharedNow = {};
+    SHARED_COLOR_KEYS.forEach((k) => { sharedNow[k] = colorInputs[k].value; });
+    const sharedColors = Object.assign({}, state.sharedColors, { [state.mode]: sharedNow });
+
+    const colors = {};
+    for (const key in colorInputs) {
+        if (!SHARED_COLOR_KEYS.includes(key)) colors[key] = colorInputs[key].value;
+    }
+
+    return {
+        v: 1,
+        mode: state.mode,
+        shape: state.shape,
+        place: state.place,
+        view: { lng: center.lng, lat: center.lat, zoom: map.getZoom(), bearing: map.getBearing() },
+        marker: state.marker,
+        markerColor: markerColorInput.value,
+        palette: state.palette,
+        sharedColors: sharedColors,
+        colors: colors,
+        roadWidth: roadWidthSelect.value,
+        title: titleInput.value,
+        subtitle: subtitleInput.value,
+        subtitleCustom: state.subtitleCustom,
+        font: currentFont(),
+        showCoords: showCoordinates.checked,
+        textPos: state.textPos,
+        size: posterSizeSelect.value,
+        orientation: posterOrientation.value,
+        format: exportFormat.value,
+        starDate: starDate.value,
+        starTime: starTime.value,
+        sky: { lines: showConstellations.checked, names: showConstellationNames.checked, grid: showGrid.checked }
+    };
+}
+
+function applyDesign(d) {
+    const setIf = (input, value) => { if (value !== undefined && value !== null) input.value = value; };
+    const checkIf = (input, value) => { if (typeof value === "boolean") input.checked = value; };
+
+    if (d.place) state.place = d.place;
+    if (d.marker) state.marker = d.marker;
+    if (d.palette) state.palette = d.palette;
+    if (d.sharedColors) state.sharedColors = d.sharedColors;
+    if (d.shape) state.shape = d.shape;
+    state.subtitleCustom = !!d.subtitleCustom;
+
+    if (d.colors) {
+        for (const key in d.colors) {
+            if (colorInputs[key]) colorInputs[key].value = d.colors[key];
         }
-        layoutPoster();
-    });
+    }
+    setIf(markerColorInput, d.markerColor);
+    setIf(roadWidthSelect, d.roadWidth);
+    setIf(titleInput, d.title);
+    setIf(subtitleInput, d.subtitle);
+    setIf(fontSelect, d.font);
+    checkIf(showCoordinates, d.showCoords);
+    setIf(posterSizeSelect, d.size);
+    setIf(posterOrientation, d.orientation);
+    setIf(exportFormat, d.format);
+    setIf(starDate, d.starDate);
+    setIf(starTime, d.starTime);
+    if (d.sky) {
+        checkIf(showConstellations, d.sky.lines);
+        checkIf(showConstellationNames, d.sky.names);
+        checkIf(showGrid, d.sky.grid);
+    }
+
+    // Botones de forma y marcador
+    document.querySelectorAll("[data-shape]").forEach((b) => b.classList.toggle("active", b.dataset.shape === state.shape));
+    document.querySelectorAll("[data-marker]").forEach((b) => b.classList.toggle("active", b.dataset.marker === state.marker.type));
+    $("markerColorRow").hidden = state.marker.type === "none";
+    $("markerHelp").hidden = state.marker.type === "none";
+
+    // Los colores de fondo y texto del modo guardado los carga setMode
+    state.textPos = d.textPos || null;
+    return d.mode || "geo";
+}
+
+let saveTimer = null;
+
+function scheduleSave() {
+    if (!state.initialized) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+        try {
+            history.replaceState(null, "", "#d=" + encodeDesign(collectDesign()));
+        } catch (error) {
+            console.warn("No se pudo guardar el diseño en el link:", error);
+        }
+    }, 400);
+}
+
+// Cualquier cambio en el panel actualiza el link
+document.querySelector(".controls").addEventListener("input", scheduleSave);
+document.querySelector(".controls").addEventListener("change", scheduleSave);
+
+copyLinkButton.addEventListener("click", async function () {
+    clearTimeout(saveTimer);
+    history.replaceState(null, "", "#d=" + encodeDesign(collectDesign()));
+    try {
+        await navigator.clipboard.writeText(location.href);
+        setStatus("Link copiado. Pegalo donde quieras para volver a este diseño.");
+    } catch (error) {
+        prompt("Copiá este link:", location.href);
+    }
 });
 
 
 /* =========================
    EXPORTAR LÁMINA EN ALTA RESOLUCIÓN
    1. Calcula el tamaño final en píxeles (mm → px a 300 dpi).
-   2. Crea un segundo mapa invisible, del mismo tamaño que la
-      vista previa pero con más densidad de píxeles, con el
-      mismo encuadre. Así se ve igual, pero nítido.
-   3. Dibuja fondo, mapa, textos y crédito en un lienzo.
+   2. Mapa geográfico: crea un segundo mapa invisible, del mismo
+      tamaño que la vista previa pero con más densidad de píxeles.
+      Mapa estelar: lo vuelve a dibujar al tamaño final.
+   3. Dibuja fondo, mapa, marcador, textos y crédito.
    4. Descarga PNG o PDF.
 ========================= */
 
@@ -630,7 +1079,8 @@ function nextFrame() {
     return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
-// Renderiza el mapa fuera de pantalla y devuelve su lienzo
+const MAP_TIMEOUT_MESSAGE = "El mapa tardó demasiado en cargar. Revisá tu conexión e intentá de nuevo.";
+
 function renderMapOffscreen(cssWidth, cssHeight, pixelRatio, colors) {
     return new Promise(function (resolve, reject) {
         const container = document.createElement("div");
@@ -650,13 +1100,13 @@ function renderMapOffscreen(cssWidth, cssHeight, pixelRatio, colors) {
             if (finished) return;
             finished = true;
             cleanup();
-            reject(new Error("El mapa tardó demasiado en cargar."));
+            reject(new Error(MAP_TIMEOUT_MESSAGE));
         }, 60000);
 
         try {
             offMap = new maplibregl.Map({
                 container: container,
-                style: buildMapStyle(colors),
+                style: buildMapStyle(colors, Number(roadWidthSelect.value)),
                 center: map.getCenter(),
                 zoom: map.getZoom(),
                 bearing: map.getBearing(),
@@ -680,7 +1130,6 @@ function renderMapOffscreen(cssWidth, cssHeight, pixelRatio, colors) {
             finished = true;
             clearTimeout(timeout);
 
-            // Copiamos el resultado antes de destruir el mapa
             const source = offMap.getCanvas();
             const copy = document.createElement("canvas");
             copy.width = source.width;
@@ -695,6 +1144,11 @@ function renderMapOffscreen(cssWidth, cssHeight, pixelRatio, colors) {
 
 // Dibuja texto centrado con espacio entre letras
 function drawSpacedText(ctx, text, centerX, centerY, spacing) {
+    if (!spacing) {
+        ctx.textAlign = "center";
+        ctx.fillText(text, centerX, centerY);
+        return;
+    }
     const chars = Array.from(text);
     const widths = chars.map((c) => ctx.measureText(c).width);
     const total = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(chars.length - 1, 0);
@@ -707,16 +1161,22 @@ function drawSpacedText(ctx, text, centerX, centerY, spacing) {
     });
 }
 
+async function loadFonts(B) {
+    const family = currentFont();
+    await Promise.all([
+        document.fonts.load(`700 ${Math.round(B * 0.06)}px "${family}"`),
+        document.fonts.load(`500 ${Math.round(B * 0.02)}px "${family}"`),
+        document.fonts.load(`400 ${Math.round(B * 0.02)}px "${family}"`)
+    ]);
+}
+
 async function buildPosterCanvas(dpi) {
     const mm = getPosterMm();
     const W = mmToPx(mm.w, dpi);
     const H = mmToPx(mm.h, dpi);
     const B = Math.min(W, H);
-    const shape = currentShape();
     const colors = getColors();
-
-    // Escala entre la vista previa y el archivo final
-    const scale = W / poster.clientWidth;
+    const family = currentFont();
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
@@ -726,60 +1186,65 @@ async function buildPosterCanvas(dpi) {
         throw new Error("lienzo");
     }
 
+    await loadFonts(B);
+
     // 1. Fondo
     ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, W, H);
 
     // 2. Mapa
-    const rect = computeMapRect(W, H, shape);
-    const previewW = mapFrame.clientWidth;
-    const previewH = mapFrame.clientHeight;
+    const rect = computeMapRect(W, H, state.shape);
 
-    const mapCanvas = await renderMapOffscreen(previewW, previewH, scale, colors);
+    if (state.mode === "geo") {
+        const scale = rect.w / mapFrame.clientWidth;
+        const mapCanvas = await renderMapOffscreen(mapFrame.clientWidth, mapFrame.clientHeight, scale, colors);
 
-    ctx.save();
-    if (shape === "circle") {
-        ctx.beginPath();
-        ctx.ellipse(rect.x + rect.w / 2, rect.y + rect.h / 2, rect.w / 2, rect.h / 2, 0, 0, Math.PI * 2);
-        ctx.clip();
+        ctx.save();
+        if (state.shape === "circle") {
+            ctx.beginPath();
+            ctx.ellipse(rect.x + rect.w / 2, rect.y + rect.h / 2, rect.w / 2, rect.h / 2, 0, 0, Math.PI * 2);
+            ctx.clip();
+        }
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(mapCanvas, rect.x, rect.y, rect.w, rect.h);
+        ctx.restore();
+
+        // Marcador
+        if (state.marker.type !== "none") {
+            const point = map.project([state.marker.lng, state.marker.lat]);
+            drawMarker(ctx, rect.x + point.x * scale, rect.y + point.y * scale, B * LAYOUT.markerSize, state.marker.type, colors.marker);
+        }
+    } else {
+        Sky.draw(ctx, rect, B, skyOptions());
     }
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(mapCanvas, rect.x, rect.y, rect.w, rect.h);
-    ctx.restore();
 
     // 3. Textos
-    await document.fonts.load(`700 ${Math.round(B * LAYOUT.titleSize)}px ${LAYOUT.font}`);
-    await document.fonts.load(`400 ${Math.round(B * LAYOUT.coordsSize)}px ${LAYOUT.font}`);
-
     ctx.textBaseline = "middle";
 
-    const title = posterTitle.textContent.trim();
-    if (title) {
-        ctx.fillStyle = colors.text;
-        ctx.font = `700 ${B * LAYOUT.titleSize}px ${LAYOUT.font}, sans-serif`;
-        drawSpacedText(
-            ctx,
-            title,
-            state.textPos.title.x * W,
-            state.textPos.title.y * H,
-            B * LAYOUT.titleSpacing
-        );
+    const texts = {
+        title: textElements.title.hidden ? "" : textElements.title.textContent.trim(),
+        subtitle: textElements.subtitle.hidden ? "" : textElements.subtitle.textContent.trim(),
+        coords: textElements.coords.hidden ? "" : textElements.coords.textContent.trim()
+    };
+    const textColors = { title: colors.text, subtitle: colors.coords, coords: colors.coords };
+
+    for (const key in texts) {
+        if (!texts[key]) continue;
+        const style = TEXT_STYLES[key];
+        ctx.fillStyle = textColors[key];
+        ctx.font = `${style.weight} ${B * style.size}px "${family}", sans-serif`;
+        drawSpacedText(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing);
     }
 
-    if (!coordinates.hidden && state.mode === "geo") {
+    // 4. Crédito obligatorio de OpenStreetMap (solo mapa geográfico)
+    if (state.mode === "geo") {
+        ctx.globalAlpha = 0.8;
         ctx.fillStyle = colors.coords;
-        ctx.font = `400 ${B * LAYOUT.coordsSize}px ${LAYOUT.font}, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillText(coordinates.textContent, state.textPos.coords.x * W, state.textPos.coords.y * H);
+        ctx.font = `400 ${B * LAYOUT.creditSize}px "Poppins", sans-serif`;
+        ctx.textAlign = "right";
+        ctx.fillText(CREDIT_TEXT, W - B * LAYOUT.creditRight, H - B * LAYOUT.creditBottom);
+        ctx.globalAlpha = 1;
     }
-
-    // 4. Crédito obligatorio de OpenStreetMap
-    ctx.globalAlpha = 0.8;
-    ctx.fillStyle = colors.coords;
-    ctx.font = `400 ${B * LAYOUT.creditSize}px ${LAYOUT.font}, sans-serif`;
-    ctx.textAlign = "right";
-    ctx.fillText(CREDIT_TEXT, W - B * LAYOUT.creditRight, H - B * LAYOUT.creditBottom);
-    ctx.globalAlpha = 1;
 
     return { canvas, mm, dpi };
 }
@@ -811,13 +1276,13 @@ async function exportPoster() {
     await nextFrame();
 
     const format = exportFormat.value;
-    const baseName = `maparte-${slugify(posterTitle.textContent)}-${getPosterMm().label}`;
+    const kind = state.mode === "star" ? "cielo" : "mapa";
+    const baseName = `maparte-${kind}-${slugify(textElements.title.textContent)}-${getPosterMm().label}`;
 
     try {
         let result = null;
         let blob = null;
 
-        // Prueba 300 dpi; si el navegador no puede, baja la resolución
         for (const dpi of DPI_STEPS) {
             try {
                 result = await buildPosterCanvas(dpi);
@@ -825,7 +1290,7 @@ async function exportPoster() {
                 blob = await canvasToBlob(result.canvas, type, 0.95);
                 if (blob && blob.size > 1000) break;
             } catch (error) {
-                if (error.message === "El mapa tardó demasiado en cargar.") throw error;
+                if (error.message === MAP_TIMEOUT_MESSAGE) throw error;
                 console.warn(`No se pudo a ${dpi} dpi:`, error);
             }
             blob = null;
@@ -864,106 +1329,33 @@ generateButton.addEventListener("click", exportPoster);
 
 
 /* =========================
-   MODOS
-========================= */
-
-function setMode(mode) {
-    state.mode = mode;
-
-    geographicMode.classList.toggle("active", mode === "geo");
-    starMode.classList.toggle("active", mode === "star");
-
-    geographicControls.hidden = mode !== "geo";
-    starControls.hidden = mode !== "star";
-
-    mapFrame.hidden = mode !== "geo";
-    sky.hidden = mode !== "star";
-    coordinates.hidden = mode !== "geo" || !showCoordinates.checked;
-    $("credit").hidden = mode !== "geo";
-
-    if (mode === "geo") {
-        posterTitle.textContent = titleInput.value.toUpperCase() || "TRELEW";
-    } else {
-        prepareStarMode();
-        startStarMap();
-        posterTitle.textContent = starTitle.value.toUpperCase();
-    }
-
-    layoutPoster();
-}
-
-geographicMode.addEventListener("click", () => setMode("geo"));
-starMode.addEventListener("click", () => setMode("star"));
-
-
-/* =========================
-   MAPA ESTELAR
-   (en construcción: se completa en la Fase 2)
-========================= */
-
-let starEngine = null;
-
-// Coordenadas provisorias (Trelew) hasta conectar la búsqueda
-const STAR_LAT = -43.30;
-const STAR_LON = -65.10;
-
-function startStarMap() {
-    if (starEngine) return;
-
-    if (typeof SkyEngine === "undefined" || typeof SKY === "undefined") {
-        console.warn("No se pudo cargar el motor del mapa estelar.");
-        return;
-    }
-
-    try {
-        starEngine = new SkyEngine(sky, SKY, {
-            planets: true,
-            conNameKey: "e",
-            dsos: false,
-            labels: false,
-            milkyway: false
-        });
-        starEngine.start();
-    } catch (error) {
-        console.error("Error al iniciar el mapa estelar:", error);
-        starEngine = null;
-    }
-}
-
-function prepareStarMode() {
-    if (!starCityInput.value) {
-        starCityInput.value = "Trelew";
-    }
-    if (!starTitle.value) {
-        starTitle.value = starCityInput.value.toUpperCase();
-    }
-}
-
-function updateSky() {
-    if (!starEngine || !starDate.value) return;
-
-    const date = new Date(`${starDate.value}T${starTime.value || "22:00"}:00`);
-
-    try {
-        starEngine.setHorizon(STAR_LAT, STAR_LON, date);
-        starEngine.lookAtAltAz(180, 45, 90);
-    } catch (error) {
-        console.error("Error al actualizar el cielo:", error);
-    }
-}
-
-starDate.addEventListener("change", updateSky);
-starTime.addEventListener("change", updateSky);
-
-starGenerateButton.addEventListener("click", function () {
-    alert("El mapa estelar todavía no se puede descargar. Lo terminamos en la próxima etapa.");
-});
-
-
-/* =========================
    INICIO
 ========================= */
 
-applyPalette("maparte");
-coordinates.textContent = formatCoordinates(state.lat, state.lng);
-layoutPoster();
+(function init() {
+    let startMode = "geo";
+
+    if (savedDesign) {
+        startMode = applyDesign(savedDesign);
+    } else {
+        titleInput.value = state.place.name.toUpperCase();
+        subtitleInput.value = state.place.region;
+    }
+
+    if (!starDate.value) {
+        starDate.value = todayString();
+    }
+    if (!state.textPos) {
+        state.textPos = defaultTextPositions();
+    }
+
+    updateTimeZone();
+    applyFont();
+    updateTitle();
+    updateSubtitle();
+    updateCoordinatesVisibility();
+
+    state.mode = startMode;
+    setMode(startMode, true);
+    state.initialized = true;
+})();
