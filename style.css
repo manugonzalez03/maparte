@@ -5,6 +5,15 @@
    GENERAL
 ========================= */
 
+:root {
+    --rosa: #D982A6;
+    --rosa-oscuro: #C96F96;
+    --rosa-claro: #FFF4F8;
+    --verde-agua: #A9DDD6;
+    --verde-agua-oscuro: #7FC6BC;
+    --gris-borde: #dddddd;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -13,20 +22,16 @@ html,
 body {
     margin: 0;
     padding: 0;
-
     width: 100%;
     height: 100%;
-
     font-family: "Poppins", sans-serif;
-
     background: #ffffff;
     color: #333333;
-
     overflow: hidden;
 }
 
-body {
-    min-width: 0;
+[hidden] {
+    display: none !important;
 }
 
 
@@ -35,56 +40,36 @@ body {
 ========================= */
 
 .header {
-
     width: 100%;
     height: 70px;
-
     display: flex;
     align-items: center;
-
     padding: 0 40px;
-
     border-bottom: 1px solid #eeeeee;
-
     background: #ffffff;
-
     overflow: hidden;
 }
 
 .logo {
-
     width: 150px;
     height: 70px;
-
     display: flex;
     align-items: center;
-
     flex-shrink: 0;
 }
 
 .logo img {
-
     width: 100%;
     height: auto;
-
-    max-height: 85px;
-
-    object-fit: contain;
-
     display: block;
 }
 
 .header-subtitle {
-
     margin-left: 25px;
     padding-left: 25px;
-
-    border-left: 1px solid #dddddd;
-
+    border-left: 1px solid var(--gris-borde);
     font-size: 14px;
-
     color: #888888;
-
     white-space: nowrap;
 }
 
@@ -94,17 +79,11 @@ body {
 ========================= */
 
 .app {
-
     width: 100%;
     height: calc(100vh - 70px);
-
     display: grid;
-
     grid-template-columns: 320px minmax(0, 1fr);
-
     overflow: hidden;
-
-    min-width: 0;
 }
 
 
@@ -113,62 +92,40 @@ body {
 ========================= */
 
 .controls {
-
     width: 320px;
-    min-width: 320px;
-
     padding: 35px;
-
     border-right: 1px solid #eeeeee;
-
     background: #ffffff;
-
     overflow-y: auto;
     overflow-x: hidden;
 }
 
 .controls h1 {
-
-    margin-top: 0;
-    margin-bottom: 10px;
-
+    margin: 0 0 10px;
     font-size: 28px;
-
     font-weight: 800;
-
     font-style: italic;
-
     letter-spacing: -0.5px;
 }
 
 .intro {
-
     color: #777777;
-
     font-size: 14px;
-
     line-height: 1.5;
-
-    margin-top: 0;
-    margin-bottom: 30px;
+    margin: 0 0 30px;
 }
 
-.control-section {
-
+.control-section,
+.mode-section {
     width: 100%;
-
     margin-bottom: 30px;
 }
 
-.control-section h2 {
-
-    margin-top: 0;
-    margin-bottom: 15px;
-
+.control-section h2,
+.mode-section h2 {
+    margin: 0 0 15px;
     font-size: 15px;
-
     font-weight: 700;
-
     color: #333333;
 }
 
@@ -178,82 +135,66 @@ body {
 ========================= */
 
 label {
-
     display: block;
-
     font-size: 13px;
-
     margin-bottom: 8px;
-
     color: #555555;
 }
 
+.spaced-label {
+    margin-top: 15px;
+}
+
 input[type="text"],
+input[type="date"],
+input[type="time"],
 .custom-select {
-
     width: 100%;
-    max-width: 100%;
-
     padding: 12px;
-
-    border: 1px solid #dddddd;
-
+    border: 1px solid var(--gris-borde);
     border-radius: 8px;
-
     font-size: 14px;
-
     background: #ffffff;
-
     font-family: "Poppins", sans-serif;
+    color: #333333;
 }
 
 input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
 .custom-select:focus {
-
     outline: none;
-
-    border-color: #D982A6;
+    border-color: var(--rosa);
 }
 
 
 /* =========================
-   BOTONES GENERALES
+   BOTONES
 ========================= */
 
 button {
-
     border: none;
-
     border-radius: 8px;
-
     padding: 11px 15px;
-
     cursor: pointer;
-
     font-family: "Poppins", sans-serif;
 }
 
+button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
 
-/* =========================
-   BUSCAR
-========================= */
-
-#searchButton {
-
+.search-button {
     width: 100%;
-
     margin-top: 10px;
-
-    background: #A9DDD6;
-
+    background: var(--verde-agua);
     color: #ffffff;
-
     font-weight: 600;
 }
 
-#searchButton:hover {
-
-    background: #91CEC6;
+.search-button:hover {
+    background: var(--verde-agua-oscuro);
 }
 
 
@@ -261,64 +202,46 @@ button {
    COLORES
 ========================= */
 
+.color-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+    margin-top: 18px;
+}
+
 .color-control {
-
-    width: 100%;
-
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
-
-    margin-bottom: 15px;
 }
 
 .color-control label {
-
     margin: 0;
-
-    font-size: 13px;
-
-    color: #555555;
 }
 
 input[type="color"] {
-
     width: 28px;
     height: 28px;
-
     padding: 0;
-
-    border: 1px solid #dddddd;
-
+    border: 1px solid var(--gris-borde);
     border-radius: 50%;
-
     background: transparent;
-
     cursor: pointer;
-
     overflow: hidden;
-
     flex-shrink: 0;
 }
 
 input[type="color"]::-webkit-color-swatch-wrapper {
-
     padding: 0;
 }
 
 input[type="color"]::-webkit-color-swatch {
-
     border: none;
-
     border-radius: 50%;
 }
 
 input[type="color"]::-moz-color-swatch {
-
     border: none;
-
     border-radius: 50%;
 }
 
@@ -328,146 +251,95 @@ input[type="color"]::-moz-color-swatch {
 ========================= */
 
 .shape-options {
-
-    width: 100%;
-
     display: flex;
-
-    gap: 8px;
+    gap: 6px;
 }
 
 .shape-option {
-
     flex: 1;
-
     min-width: 0;
-
-    height: 50px;
-
-    padding: 4px;
-
+    height: 52px;
+    padding: 4px 2px;
     display: flex;
-
     flex-direction: column;
-
     align-items: center;
-
     justify-content: center;
-
     gap: 3px;
-
-    border: 1px solid #dddddd;
-
-    border-radius: 8px;
-
+    border: 1px solid var(--gris-borde);
     background: #ffffff;
-
     color: #777777;
-
-    font-family: "Poppins", sans-serif;
-
-    font-size: 10px;
 }
 
 .shape-option:hover {
-
-    border-color: #D982A6;
+    border-color: var(--rosa);
 }
 
 .shape-option.active {
-
-    border-color: #D982A6;
-
-    background: #FFF4F8;
-
-    color: #D982A6;
+    border-color: var(--rosa);
+    background: var(--rosa-claro);
+    color: var(--rosa);
 }
 
 .shape-icon {
-
-    font-size: 13px;
-
+    font-size: 14px;
     line-height: 1;
 }
 
 .shape-option span:last-child {
-
     font-size: 9px;
-
     line-height: 1.1;
-
     white-space: nowrap;
 }
 
 
 /* =========================
-   CHECKBOX
+   CHECKBOX Y AYUDAS
 ========================= */
 
 .checkbox {
-
     margin-top: 18px;
-
     display: flex;
-
     align-items: center;
-
     gap: 8px;
-
     font-size: 13px;
 }
 
 .checkbox input {
-
     margin: 0;
-
-    flex-shrink: 0;
+    accent-color: var(--rosa);
 }
 
-
-/* =========================
-   TEXTO
-========================= */
-
 .drag-help {
-
     font-size: 11px;
-
     line-height: 1.4;
-
     color: #999999;
-
-    margin-top: 12px;
-
-    margin-bottom: 12px;
+    margin: 12px 0;
 }
 
 .reset-position-button {
-
     width: 100%;
-
     padding: 9px 12px;
-
-    border: 1px solid #dddddd;
-
+    border: 1px solid var(--gris-borde);
     background: #ffffff;
-
     color: #777777;
-
-    font-family: "Poppins", sans-serif;
-
     font-size: 11px;
-
     border-radius: 7px;
 }
 
 .reset-position-button:hover {
-
-    border-color: #D982A6;
-
-    color: #D982A6;
-
+    border-color: var(--rosa);
+    color: var(--rosa);
     background: #FFF8FA;
+}
+
+.beta-note {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #B96D8D;
+    background: var(--rosa-claro);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0 0 25px;
 }
 
 
@@ -476,264 +348,37 @@ input[type="color"]::-moz-color-swatch {
 ========================= */
 
 .generate-button {
-
     width: 100%;
-
     padding: 15px;
-
-    background: #D982A6;
-
+    background: var(--rosa);
     color: #ffffff;
-
     font-weight: bold;
-
     font-size: 14px;
-
     letter-spacing: 1px;
 }
 
-.generate-button:hover {
-
-    background: #C96F96;
+.generate-button:hover:not(:disabled) {
+    background: var(--rosa-oscuro);
 }
 
-
-/* =========================
-   PREVIEW
-========================= */
-
-.preview {
-
-    min-width: 0;
-
-    width: 100%;
-
-    background: #ffffff;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 20px;
-
-    overflow: hidden;
-}
-
-
-/* =========================
-   LÁMINA
-========================= */
-
-.poster {
-
-    width: min(1000px, 90%);
-
-    height: min(1150px, 90%);
-
-    position: relative;
-
-    background: #FFF9FB;
-
-    box-shadow:
-        0 15px 40px rgba(0, 0, 0, .10);
-
-    overflow: hidden;
-}
-
-
-/* =========================
-   MAPA
-========================= */
-
-#map {
-
-    position: absolute;
-
-    left: 50px;
-    right: 50px;
-
-    top: 90px;
-    bottom: 180px;
-
-    transition:
-        left 0.3s ease,
-        right 0.3s ease,
-        top 0.3s ease,
-        bottom 0.3s ease;
-}
-
-
-/* =========================
-   TEXTOS SOBRE LA LÁMINA
-========================= */
-
-.poster-info {
-
-    position: absolute;
-
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-
-    z-index: 10;
-
-    pointer-events: none;
-
-    text-align: center;
-}
-
-.poster-info h2 {
-
-    position: absolute;
-
-    margin: 0;
-
-    font-size: 32px;
-
-    font-weight: 700;
-
-    letter-spacing: 5px;
-
-    color: #333333;
-
-    cursor: move;
-
-    user-select: none;
-
-    pointer-events: auto;
-
-    touch-action: none;
-
-    white-space: nowrap;
-}
-
-.poster-info p {
-
-    position: absolute;
-
-    margin: 0;
-
+.export-status {
+    min-height: 1.4em;
+    margin: 10px 0 0;
     font-size: 12px;
-
-    color: #888888;
-
-    cursor: move;
-
-    user-select: none;
-
-    pointer-events: auto;
-
-    touch-action: none;
-
-    white-space: nowrap;
+    line-height: 1.4;
+    color: #777777;
 }
 
-.poster-info h2.dragging,
-.poster-info p.dragging {
-
-    cursor: grabbing;
+.export-status.error {
+    color: #C0392B;
 }
 
-
-/* =========================
-   MAPA COMPLETO
-========================= */
-
-.poster.full-map #map {
-
-    left: 12px;
-    right: 12px;
-
-    top: 12px;
-    bottom: 12px;
-}
-
-
-/* =========================
-   MAPA CIRCULAR
-========================= */
-
-.poster.circle-map #map {
-
-    border-radius: 50%;
-}
-
-
-/* =========================
-   PANTALLAS PEQUEÑAS
-========================= */
-@media (max-width: 700px) {
-
-    html,
-    body {
-        width: 100%;
-        height: auto;
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
-
-    .header {
-        height: 70px;
-        padding: 0 20px;
-    }
-
-    .header-subtitle {
-        display: none;
-    }
-
-    .app {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        height: auto;
-        overflow: visible;
-    }
-
-    .controls {
-        width: 100%;
-        min-width: 0;
-        padding: 25px;
-        border-right: none;
-        border-bottom: 1px solid #eeeeee;
-        overflow: visible;
-    }
-
-    .preview {
-        width: 100%;
-        min-width: 0;
-        padding: 30px 20px;
-        overflow: hidden;
-    }
-
-    .poster {
-        width: min(500px, 90vw);
-        height: min(650px, 110vw);
-    }
-
-}
 
 /* =========================
    SELECTOR DE MODO
 ========================= */
 
-.mode-section {
-    width: 100%;
-    margin-bottom: 30px;
-}
-
-.mode-section h2 {
-    margin-top: 0;
-    margin-bottom: 15px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #333333;
-}
-
 .mode-options {
-    width: 100%;
     display: flex;
     gap: 8px;
 }
@@ -743,39 +388,27 @@ input[type="color"]::-moz-color-swatch {
     min-width: 0;
     min-height: 105px;
     padding: 12px 8px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 5px;
-
-    border: 1px solid #dddddd;
+    border: 1px solid var(--gris-borde);
     border-radius: 10px;
-
     background: #ffffff;
     color: #777777;
-
-    font-family: "Poppins", sans-serif;
-
-    cursor: pointer;
-
-    transition:
-        border-color 0.2s ease,
-        background-color 0.2s ease,
-        transform 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .mode-option:hover {
-    border-color: #D982A6;
+    border-color: var(--rosa);
     transform: translateY(-1px);
 }
 
 .mode-option.active {
-    border-color: #D982A6;
-    background: #FFF4F8;
-    color: #D982A6;
+    border-color: var(--rosa);
+    background: var(--rosa-claro);
+    color: var(--rosa);
 }
 
 .mode-icon {
@@ -803,67 +436,161 @@ input[type="color"]::-moz-color-swatch {
 
 
 /* =========================
-   CONTROLES MAPA ESTELAR
+   PREVIEW
 ========================= */
 
-#starControls input[type="date"],
-#starControls input[type="time"] {
-    width: 100%;
-    padding: 12px;
-
-    border: 1px solid #dddddd;
-    border-radius: 8px;
-
-    font-size: 14px;
-
-    background: #ffffff;
-
-    font-family: "Poppins", sans-serif;
+.preview {
+    min-width: 0;
+    min-height: 0;
+    background: #F6F6F6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    overflow: hidden;
 }
 
-#starControls input[type="date"]:focus,
-#starControls input[type="time"]:focus {
-    outline: none;
-    border-color: #D982A6;
-}
-
-#starControls .star-time-label {
-    margin-top: 15px;
-}
-
-#starControls .checkbox {
-    margin-top: 12px;
-}
 
 /* =========================
-   MAPA ESTELAR
+   LÁMINA
+   El tamaño y la ubicación del mapa los calcula script.js
+   según el formato elegido, para que la vista previa y el
+   archivo final sean idénticos.
+   --pb es el lado menor de la lámina en píxeles.
 ========================= */
+
+.poster {
+    --pb: 500px;
+    position: relative;
+    flex-shrink: 0;
+    background: #FFF9FB;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, .12);
+    overflow: hidden;
+}
+
+.map-frame {
+    position: absolute;
+    overflow: hidden;
+}
+
+.poster.shape-circle .map-frame,
+.poster.shape-circle #sky {
+    border-radius: 50%;
+}
+
+#map {
+    position: absolute;
+    inset: 0;
+}
 
 #sky {
     position: absolute;
-    left: 50px;
-    right: 50px;
-    top: 90px;
-    bottom: 180px;
-    width: 60vw;
-    height: 60vh;
     background: #111827;
-
-    overflow: hidden;
-
-    display: none;
 }
+
 
 /* =========================
-   ORIENTACIÓN DE LA LÁMINA
+   TEXTOS SOBRE LA LÁMINA
 ========================= */
 
-.poster.horizontal {
-    width: min(700px, 90%);
-    height: min(500px, 80%);
+.poster-info {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
 }
 
-.poster.vertical {
-    width: min(500px, 90%);
-    height: min(650px, 90%);
+.poster-info h2,
+.poster-info p {
+    position: absolute;
+    margin: 0;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    user-select: none;
+}
+
+#posterTitle,
+#coordinates {
+    cursor: move;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#posterTitle {
+    font-size: calc(var(--pb) * 0.064);
+    font-weight: 700;
+    letter-spacing: calc(var(--pb) * 0.01);
+    /* compensa el espacio que letter-spacing deja después de la última letra */
+    padding-left: calc(var(--pb) * 0.01);
+    color: #333333;
+}
+
+#coordinates {
+    font-size: calc(var(--pb) * 0.024);
+    font-weight: 400;
+    color: #888888;
+}
+
+.poster-info .credit {
+    left: auto;
+    right: calc(var(--pb) * 0.03);
+    bottom: calc(var(--pb) * 0.025);
+    transform: translateY(50%);
+    font-size: calc(var(--pb) * 0.0125);
+    color: #888888;
+    opacity: 0.8;
+}
+
+.dragging {
+    cursor: grabbing !important;
+}
+
+/* El control de atribución interactivo se achica: en la lámina ya va el crédito impreso */
+#map .maplibregl-ctrl-attrib {
+    font-size: 9px;
+}
+
+
+/* =========================
+   PANTALLAS PEQUEÑAS
+========================= */
+
+@media (max-width: 700px) {
+
+    html,
+    body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .header {
+        padding: 0 20px;
+    }
+
+    .header-subtitle {
+        display: none;
+    }
+
+    .app {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+
+    .controls {
+        width: 100%;
+        padding: 25px;
+        border-right: none;
+        border-bottom: 1px solid #eeeeee;
+        overflow: visible;
+    }
+
+    /* En el celular la vista previa va primero */
+    .preview {
+        order: -1;
+        padding: 20px;
+    }
 }
