@@ -250,10 +250,67 @@ input[type="color"]::-moz-color-swatch {
    FORMA DEL MAPA
 ========================= */
 
-.shape-options,
 .marker-options {
     display: flex;
     gap: 6px;
+}
+
+.shape-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+/* Plantillas por ocasión */
+.preset-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.preset-option {
+    padding: 7px 10px;
+    border: 1px solid var(--gris-borde);
+    border-radius: 20px;
+    background: #ffffff;
+    color: #555555;
+    font-size: 11px;
+}
+
+.preset-option:hover,
+.preset-option.active {
+    border-color: var(--rosa);
+    background: var(--rosa-claro);
+    color: var(--rosa);
+}
+
+.top-help {
+    margin-top: -6px;
+}
+
+.first-checkbox {
+    margin-top: 0;
+}
+
+.spaced-button {
+    margin-top: 15px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--rosa);
+}
+
+/* Capa de la foto en la lámina */
+#photoLayer {
+    position: absolute;
+    z-index: 4;
+    cursor: grab;
+    touch-action: none;
+}
+
+#photoLayer.dragging {
+    cursor: grabbing;
 }
 
 .two-columns {
@@ -273,6 +330,7 @@ input[type="color"]::-moz-color-swatch {
 .shape-option {
     flex: 1;
     min-width: 0;
+    width: 100%;
     height: 52px;
     padding: 4px 2px;
     display: flex;
@@ -548,6 +606,14 @@ input[type="color"]::-moz-color-swatch {
     color: #888888;
 }
 
+#posterExtra {
+    font-size: calc(var(--pb) * 0.026);
+    font-weight: 400;
+    letter-spacing: calc(var(--pb) * 0.002);
+    padding-left: calc(var(--pb) * 0.002);
+    color: #333333;
+}
+
 #coordinates {
     font-size: calc(var(--pb) * 0.022);
     font-weight: 400;
@@ -560,8 +626,14 @@ input[type="color"]::-moz-color-swatch {
     left: 0;
     top: 0;
     z-index: 5;
-    pointer-events: none;
     overflow: visible;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25));
+}
+
+.marker-preview.dragging {
+    cursor: grabbing;
 }
 
 .poster-info .credit {
@@ -576,6 +648,11 @@ input[type="color"]::-moz-color-swatch {
 
 .dragging {
     cursor: grabbing !important;
+}
+
+#qrPreview {
+    position: absolute;
+    transform: translate(-50%, -50%);
 }
 
 /* El control de atribución interactivo se achica: en la lámina ya va el crédito impreso */

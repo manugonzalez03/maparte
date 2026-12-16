@@ -66,13 +66,16 @@ const LAYOUT = {
     creditSize: 0.0125,    // tamaño del crédito de OpenStreetMap (× B)
     creditRight: 0.03,     // distancia del crédito al borde derecho (× B)
     creditBottom: 0.025,   // distancia del crédito al borde inferior (× B)
-    markerSize: 0.05       // alto del marcador (× B)
+    markerSize: 0.05,      // alto del marcador (× B)
+    qrSize: 0.1,           // lado del código QR (× B)
+    qrCaptionSize: 0.0115  // texto debajo del QR (× B)
 };
 
 // Estilo de cada texto de la lámina (tamaños × B)
 const TEXT_STYLES = {
     title:    { size: 0.064, spacing: 0.01,  weight: 700 },
     subtitle: { size: 0.028, spacing: 0.003, weight: 400 },
+    extra:    { size: 0.026, spacing: 0.002, weight: 400 },
     coords:   { size: 0.022, spacing: 0,     weight: 400 }
 };
 
@@ -81,7 +84,9 @@ const TEXT_STYLES = {
 const DEFAULT_TEXT_LAYOUT = {
     title:    { x: 0.5, top: 0.085 },
     subtitle: { x: 0.5, top: 0.145 },
-    coords:   { x: 0.5, bottom: 0.095 }
+    extra:    { x: 0.5, bottom: 0.135 },
+    coords:   { x: 0.5, bottom: 0.09 },
+    qr:       { right: 0.12, bottom: 0.13 }
 };
 
 const CREDIT_TEXT = "© OpenStreetMap contributors · © OpenMapTiles";
@@ -103,6 +108,25 @@ const MARKERS = {
 };
 
 
+// Corazón en coordenadas de 0 a 1 (los mismos números que los recortes de index.html).
+// Cada tramo es una curva: [control 1, control 2, punto final]
+const HEART = {
+    left:  [[0.2, 0.74, 0, 0.53, 0, 0.3], [0, 0.12, 0.13, 0.02, 0.28, 0.02], [0.39, 0.02, 0.46, 0.08, 0.5, 0.19]],
+    right: [[0.54, 0.08, 0.61, 0.02, 0.72, 0.02], [0.87, 0.02, 1, 0.12, 1, 0.3], [1, 0.53, 0.8, 0.74, 0.5, 0.96]]
+};
+
+// Plantillas por ocasión: arman el diseño de un toque
+const PRESETS = {
+    nacimiento:  { mode: "star", shape: "circle", photo: true,  font: "Cormorant Garamond", palette: "maparte", title: "SOFÍA",      extra: "El cielo del día que llegaste" },
+    sanvalentin: { mode: "star", shape: "heart",  photo: true,  font: "Playfair Display",   palette: "maparte", title: "ANA & JUAN", extra: "Bajo este cielo empezó todo" },
+    madre:       { mode: "geo",  shape: "heart",  photo: true,  font: "Cormorant Garamond", palette: "maparte", title: "MAMÁ",       extra: "Donde empezó nuestra historia" },
+    padre:       { mode: "geo",  shape: "circle", photo: true,  font: "Montserrat",         palette: "byn",     title: "PAPÁ",       extra: "El lugar donde crecimos juntos" },
+    aniversario: { mode: "geo",  shape: "heart",  photo: true,  font: "Playfair Display",   palette: "maparte", title: "10 AÑOS",    extra: "El lugar donde nos conocimos" },
+    amistad:     { mode: "geo",  shape: "square", photo: true,  font: "Josefin Sans",       palette: "logo",    title: "AMIGAS",     extra: "Donde nos encontramos" },
+    navidad:     { mode: "star", shape: "circle", photo: false, font: "Playfair Display",   palette: "dorado",  title: "NAVIDAD",    extra: "El cielo de la Nochebuena", christmas: true }
+};
+
+
 /* =========================
    ELEMENTOS HTML
 ========================= */
@@ -113,6 +137,7 @@ const cityInput = $("city");
 const searchButton = $("searchButton");
 const titleInput = $("mapTitle");
 const subtitleInput = $("mapSubtitle");
+const extraInput = $("mapExtra");
 const fontSelect = $("fontFamily");
 
 const paletteSelect = $("palette");
@@ -151,8 +176,23 @@ const credit = $("credit");
 const textElements = {
     title: $("posterTitle"),
     subtitle: $("posterSubtitle"),
+    extra: $("posterExtra"),
     coords: $("coordinates")
 };
+
+const photoLayer = $("photoLayer");
+const photoEnabled = $("photoEnabled");
+const photoControls = $("photoControls");
+const photoInput = $("photoInput");
+const photoButton = $("photoButton");
+const photoZoom = $("photoZoom");
+const photoSwap = $("photoSwap");
+
+const qrEnabled = $("qrEnabled");
+const qrControls = $("qrControls");
+const qrUrl = $("qrUrl");
+const qrCaption = $("qrCaption");
+const qrPreview = $("qrPreview");
 
 const geographicMode = $("geographicMode");
 const starMode = $("starMode");
@@ -179,6 +219,10 @@ const state = {
     palette: { geo: "maparte", star: "maparte" },
     sharedColors: { geo: null, star: null },
     subtitleCustom: false,               // true si la persona escribió su propio subtítulo
+    // Foto compartida: side = lado de la foto; ox/oy = encuadre (-1 a 1)
+    photo: { enabled: false, side: "right", zoom: 1, ox: 0, oy: 0, img: null },
+    qr: { enabled: false },
+    focus: null,                         // lugar en el centro de la parte del mapa
     exporting: false
 };
 
@@ -269,15 +313,189 @@ function computeMapRect(W, H, shape) {
     return { x: margin, y: top, w: availW, h: availH };
 }
 
+/* =========================
+   FORMAS COMPARTIDAS (mapa + foto)
+========================= */
+
+// Qué parte de la forma ocupa el mapa y cuál la foto
+function mapPart() {
+    if (!state.photo.enabled) return "full";
+    return state.photo.side === "right" ? "left" : "right";
+}
+
+function photoPart() {
+    return state.photo.side;
+}
+
+// Centro de la parte visible del mapa (en px dentro del marco del mapa)
+function mapFocusPoint() {
+    const w = mapFrame.clientWidth;
+    const h = mapFrame.clientHeight;
+    const part = mapPart();
+    const x = part === "left" ? w / 4 : part === "right" ? (w * 3) / 4 : w / 2;
+    return { x: x, y: h / 2 };
+}
+
+function mapFocusLngLat() {
+    const p = mapFocusPoint();
+    return map.unproject([p.x, p.y]);
+}
+
+// Lleva un lugar al centro de la parte del mapa
+function centerMapOn(lngLat, zoom) {
+    const focus = mapFocusPoint();
+    map.easeTo({
+        center: lngLat,
+        zoom: zoom === undefined ? map.getZoom() : zoom,
+        offset: [focus.x - mapFrame.clientWidth / 2, 0],
+        duration: 0
+    });
+}
+
+// Cambia la forma o la foto sin perder el lugar que se estaba mirando
+// (state.focus guarda ese lugar: lo actualiza el mapa cuando lo movés)
+function keepMapFocus(change) {
+    change();
+    refocusMap();
+}
+
+function refocusMap() {
+    if (state.mode === "geo" && state.focus && mapFrame.clientWidth > 0) {
+        centerMapOn([state.focus.lng, state.focus.lat]);
+    }
+}
+
+// Recorte para la vista previa (usa los clipPath de index.html)
+function clipCss(shape, part) {
+    if (part === "full") {
+        return shape === "heart" ? "url(#clip-heart)" : "";
+    }
+    const kind = shape === "heart" ? "heart" : shape === "circle" ? "circle" : "rect";
+    return `url(#clip-${kind}-${part})`;
+}
+
+function setClip(element, value) {
+    element.style.clipPath = value;
+    element.style.webkitClipPath = value;
+}
+
+// Traza la forma (o una mitad) en un lienzo, para recortar al exportar
+function traceShape(ctx, rect, shape, part) {
+    const X = (u) => rect.x + u * rect.w;
+    const Y = (v) => rect.y + v * rect.h;
+    const curve = (c) => ctx.bezierCurveTo(X(c[0]), Y(c[1]), X(c[2]), Y(c[3]), X(c[4]), Y(c[5]));
+
+    ctx.beginPath();
+
+    if (shape === "heart") {
+        if (part === "right") {
+            ctx.moveTo(X(0.5), Y(0.19));
+            HEART.right.forEach(curve);
+        } else {
+            ctx.moveTo(X(0.5), Y(0.96));
+            HEART.left.forEach(curve);
+            if (part === "full") HEART.right.forEach(curve);
+        }
+        ctx.closePath();
+        return;
+    }
+
+    if (shape === "circle") {
+        const cx = X(0.5);
+        const cy = Y(0.5);
+        if (part === "full") {
+            ctx.ellipse(cx, cy, rect.w / 2, rect.h / 2, 0, 0, Math.PI * 2);
+        } else {
+            ctx.moveTo(cx, rect.y);
+            ctx.ellipse(cx, cy, rect.w / 2, rect.h / 2, 0, -Math.PI / 2, Math.PI / 2, part === "left");
+            ctx.closePath();
+        }
+        return;
+    }
+
+    const x = part === "right" ? X(0.5) : rect.x;
+    const w = part === "full" ? rect.w : rect.w / 2;
+    ctx.rect(x, rect.y, w, rect.h);
+}
+
+
+/* =========================
+   FOTO
+========================= */
+
+function photoRegion(rect) {
+    const half = rect.w / 2;
+    return { x: photoPart() === "right" ? rect.x + half : rect.x, y: rect.y, w: half, h: rect.h };
+}
+
+// Ubicación de la foto: cubre su mitad, con zoom y encuadre
+function photoGeometry(region) {
+    const img = state.photo.img;
+    const scale = Math.max(region.w / img.width, region.h / img.height) * state.photo.zoom;
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    const spareX = (dw - region.w) / 2;
+    const spareY = (dh - region.h) / 2;
+    return {
+        x: region.x + region.w / 2 - dw / 2 - state.photo.ox * spareX,
+        y: region.y + region.h / 2 - dh / 2 - state.photo.oy * spareY,
+        dw, dh, spareX, spareY
+    };
+}
+
+function drawPhoto(ctx, rect, B) {
+    const region = photoRegion(rect);
+
+    ctx.save();
+    traceShape(ctx, rect, state.shape, photoPart());
+    ctx.clip();
+
+    if (state.photo.img) {
+        const g = photoGeometry(region);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(state.photo.img, g.x, g.y, g.dw, g.dh);
+    } else {
+        // Lugar reservado hasta que se elija una foto
+        ctx.fillStyle = "#ECE7E9";
+        ctx.fillRect(region.x, region.y, region.w, region.h);
+        ctx.fillStyle = "#A39BA0";
+        ctx.font = `500 ${B * 0.024}px "Poppins", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Tu foto acá", region.x + region.w / 2, region.y + region.h * 0.52);
+    }
+
+    ctx.restore();
+}
+
+function drawPhotoPreview() {
+    if (!state.photo.enabled) return;
+    const w = photoLayer.clientWidth;
+    const h = photoLayer.clientHeight;
+    if (!w || !h) return;
+
+    const ratio = window.devicePixelRatio || 1;
+    photoLayer.width = Math.round(w * ratio);
+    photoLayer.height = Math.round(h * ratio);
+
+    const ctx = photoLayer.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    drawPhoto(ctx, { x: 0, y: 0, w: w, h: h }, Math.min(poster.clientWidth, poster.clientHeight));
+}
+
+
 // Posiciones por defecto de los textos, como fracción de la lámina
 function defaultTextPositions() {
     const mm = getPosterMm();
     const H = mm.h / Math.min(mm.w, mm.h);   // alto en unidades de B
     const positions = {};
+    const W = mm.w / Math.min(mm.w, mm.h);   // ancho en unidades de B
     for (const key in DEFAULT_TEXT_LAYOUT) {
         const d = DEFAULT_TEXT_LAYOUT[key];
         const yB = d.top !== undefined ? d.top : H - d.bottom;
-        positions[key] = { x: d.x, y: yB / H };
+        const x = d.right !== undefined ? (W - d.right) / W : d.x;
+        positions[key] = { x: x, y: yB / H };
     }
     return positions;
 }
@@ -412,8 +630,11 @@ map.on("error", function (event) {
 
 map.on("move", updateMarkerPreview);
 
-map.on("moveend", function () {
-    if (state.mode === "geo") {
+map.on("moveend", function (event) {
+    // Solo cuando la persona mueve el mapa (no al redimensionar ni al recentrar desde el código)
+    if (event.originalEvent && state.mode === "geo" && mapFrame.clientWidth > 0) {
+        const focus = mapFocusLngLat();
+        state.focus = { lng: focus.lng, lat: focus.lat };
         updateCoordinatesText();
     }
     scheduleSave();
@@ -457,6 +678,7 @@ function applyColors() {
     poster.style.backgroundColor = colors.background;
     textElements.title.style.color = colors.text;
     textElements.subtitle.style.color = colors.coords;
+    textElements.extra.style.color = colors.text;
     textElements.coords.style.color = colors.coords;
     credit.style.color = colors.coords;
     markerPath.setAttribute("fill", colors.marker);
@@ -472,6 +694,7 @@ function applyColors() {
     } catch (error) { /* se reintenta al cargar */ }
 
     requestSkyDraw();
+    drawQRPreview();
 }
 
 function applyRoadWidth() {
@@ -565,7 +788,8 @@ searchButton.addEventListener("click", async function () {
         state.marker.lng = state.place.lng;
         updateTimeZone();
 
-        map.jumpTo({ center: [state.place.lng, state.place.lat], zoom: 13 });
+        state.focus = { lng: state.place.lng, lat: state.place.lat };
+        centerMapOn([state.place.lng, state.place.lat], 13);
 
         titleInput.value = state.place.name.toUpperCase();
         updateTitle();
@@ -614,10 +838,9 @@ function refreshAutoSubtitle() {
 function updateCoordinatesText() {
     let lat = state.place.lat;
     let lng = state.place.lng;
-    if (state.mode === "geo") {
-        const center = map.getCenter();
-        lat = center.lat;
-        lng = center.lng;
+    if (state.mode === "geo" && state.focus) {
+        lat = state.focus.lat;
+        lng = state.focus.lng;
     }
     textElements.coords.textContent = formatCoordinates(lat, lng);
 }
@@ -629,9 +852,16 @@ function updateCoordinatesVisibility() {
 function applyFont() {
     poster.style.setProperty("--font", `"${currentFont()}"`);
     requestSkyDraw();
+    drawQRPreview();
+}
+
+function updateExtra() {
+    textElements.extra.textContent = extraInput.value;
+    textElements.extra.hidden = !extraInput.value.trim();
 }
 
 titleInput.addEventListener("input", updateTitle);
+extraInput.addEventListener("input", updateExtra);
 
 subtitleInput.addEventListener("input", function () {
     state.subtitleCustom = subtitleInput.value.trim() !== "";
@@ -654,6 +884,10 @@ function placeTexts() {
     for (const key in textElements) {
         textElements[key].style.left = state.textPos[key].x * W + "px";
         textElements[key].style.top = state.textPos[key].y * H + "px";
+    }
+    if (state.textPos.qr) {
+        qrPreview.style.left = state.textPos.qr.x * W + "px";
+        qrPreview.style.top = state.textPos.qr.y * H + "px";
     }
 }
 
@@ -714,6 +948,7 @@ function makeDraggable(element, key) {
 for (const key in textElements) {
     makeDraggable(textElements[key], key);
 }
+makeDraggable(qrPreview, "qr");
 resetTextPosition.addEventListener("click", resetTextPositions);
 
 
@@ -755,11 +990,73 @@ function drawMarker(ctx, x, y, size, type, color) {
     ctx.restore();
 }
 
+// ¿El marcador está dentro de lo que se ve del mapa?
+function markerIsVisible() {
+    const point = map.project([state.marker.lng, state.marker.lat]);
+    const w = mapFrame.clientWidth;
+    const part = mapPart();
+    const minX = part === "right" ? w / 2 : 0;
+    const maxX = part === "left" ? w / 2 : w;
+    return point.x >= minX && point.y >= 0 && point.x <= maxX && point.y <= mapFrame.clientHeight;
+}
+
+// Arrastrar el marcador con el mouse o el dedo
+(function makeMarkerDraggable() {
+    let dragging = false;
+    let grabOffsetX = 0;
+    let grabOffsetY = 0;
+
+    markerPreview.addEventListener("pointerdown", function (event) {
+        dragging = true;
+        markerPreview.classList.add("dragging");
+        markerPreview.setPointerCapture(event.pointerId);
+
+        // Distancia entre donde agarraste y el punto de apoyo del marcador
+        const frame = mapFrame.getBoundingClientRect();
+        const anchor = map.project([state.marker.lng, state.marker.lat]);
+        grabOffsetX = event.clientX - frame.left - anchor.x;
+        grabOffsetY = event.clientY - frame.top - anchor.y;
+
+        event.preventDefault();
+        event.stopPropagation();
+    });
+
+    markerPreview.addEventListener("pointermove", function (event) {
+        if (!dragging) return;
+        const frame = mapFrame.getBoundingClientRect();
+        const x = Math.max(0, Math.min(event.clientX - frame.left - grabOffsetX, frame.width));
+        const y = Math.max(0, Math.min(event.clientY - frame.top - grabOffsetY, frame.height));
+        const lngLat = map.unproject([x, y]);
+        state.marker.lng = lngLat.lng;
+        state.marker.lat = lngLat.lat;
+        updateMarkerPreview();
+    });
+
+    function stop(event) {
+        if (!dragging) return;
+        dragging = false;
+        markerPreview.classList.remove("dragging");
+        try {
+            markerPreview.releasePointerCapture(event.pointerId);
+        } catch (error) { /* nada */ }
+        scheduleSave();
+    }
+
+    markerPreview.addEventListener("pointerup", stop);
+    markerPreview.addEventListener("pointercancel", stop);
+})();
+
 document.querySelectorAll("[data-marker]").forEach(function (button) {
     button.addEventListener("click", function () {
         document.querySelectorAll("[data-marker]").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
         state.marker.type = button.dataset.marker;
+
+        // Si el marcador quedó fuera de la vista, aparece en el centro del mapa
+        if (state.marker.type !== "none" && !markerIsVisible()) {
+            state.marker.lng = state.focus.lng;
+            state.marker.lat = state.focus.lat;
+        }
 
         const on = state.marker.type !== "none";
         $("markerColorRow").hidden = !on;
@@ -768,6 +1065,219 @@ document.querySelectorAll("[data-marker]").forEach(function (button) {
         scheduleSave();
     });
 });
+
+
+/* =========================
+   CONTROLES DE LA FOTO
+========================= */
+
+function setPhotoEnabled(on) {
+    keepMapFocus(function () {
+        state.photo.enabled = on;
+        photoEnabled.checked = on;
+        photoControls.hidden = !on;
+        layoutPoster();
+    });
+    updateCoordinatesText();
+}
+
+photoEnabled.addEventListener("change", function () {
+    setPhotoEnabled(photoEnabled.checked);
+    scheduleSave();
+});
+
+photoButton.addEventListener("click", () => photoInput.click());
+
+photoInput.addEventListener("change", function () {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+        state.photo.img = img;
+        state.photo.zoom = 1;
+        state.photo.ox = 0;
+        state.photo.oy = 0;
+        photoZoom.value = 1;
+        photoButton.textContent = "Cambiar foto";
+        drawPhotoPreview();
+        scheduleSave();
+    };
+    img.onerror = function () {
+        alert("No se pudo abrir esa imagen. Probá con una foto JPG o PNG.");
+    };
+    img.src = url;
+    photoInput.value = "";
+});
+
+photoZoom.addEventListener("input", function () {
+    state.photo.zoom = Number(photoZoom.value);
+    drawPhotoPreview();
+});
+
+photoSwap.addEventListener("click", function () {
+    keepMapFocus(function () {
+        state.photo.side = state.photo.side === "right" ? "left" : "right";
+        layoutPoster();
+    });
+    updateCoordinatesText();
+    scheduleSave();
+});
+
+// Arrastrar la foto para encuadrarla
+(function makePhotoDraggable() {
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    photoLayer.addEventListener("pointerdown", function (event) {
+        if (!state.photo.img) {
+            photoInput.click();
+            return;
+        }
+        dragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        photoLayer.classList.add("dragging");
+        photoLayer.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    });
+
+    photoLayer.addEventListener("pointermove", function (event) {
+        if (!dragging) return;
+        const region = photoRegion({ x: 0, y: 0, w: photoLayer.clientWidth, h: photoLayer.clientHeight });
+        const g = photoGeometry(region);
+        const clamp = (v) => Math.max(-1, Math.min(1, v));
+
+        if (g.spareX > 0) state.photo.ox = clamp(state.photo.ox - (event.clientX - lastX) / g.spareX);
+        if (g.spareY > 0) state.photo.oy = clamp(state.photo.oy - (event.clientY - lastY) / g.spareY);
+
+        lastX = event.clientX;
+        lastY = event.clientY;
+        drawPhotoPreview();
+    });
+
+    function stop(event) {
+        if (!dragging) return;
+        dragging = false;
+        photoLayer.classList.remove("dragging");
+        try {
+            photoLayer.releasePointerCapture(event.pointerId);
+        } catch (error) { /* nada */ }
+        scheduleSave();
+    }
+
+    photoLayer.addEventListener("pointerup", stop);
+    photoLayer.addEventListener("pointercancel", stop);
+})();
+
+
+/* =========================
+   CÓDIGO QR
+========================= */
+
+function normalizeUrl(text) {
+    const value = (text || "").trim();
+    if (!value) return "";
+    return /^[a-z]+:\/\//i.test(value) ? value : "https://" + value;
+}
+
+function qrMatrix(text) {
+    const qr = qrcode(0, "M");   // 0 = tamaño automático · M = buena corrección de errores
+    qr.addData(text);
+    qr.make();
+    return qr;
+}
+
+function isDarkColor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5;
+}
+
+// Medidas del bloque QR + texto (en px de la lámina)
+function qrBlockSize(ctx, B, family) {
+    const size = B * LAYOUT.qrSize;
+    const caption = qrCaption.value.trim();
+    const captionSize = B * LAYOUT.qrCaptionSize;
+    let width = size;
+    if (caption) {
+        ctx.font = `400 ${captionSize}px "${family}", sans-serif`;
+        width = Math.max(size, ctx.measureText(caption).width + captionSize);
+    }
+    const height = size + (caption ? captionSize * 2.4 : 0);
+    return { size, caption, captionSize, width, height };
+}
+
+// Dibuja el QR centrado en (cx, cy). Sobre fondos oscuros va en una placa clara
+// para que las cámaras lo lean bien.
+function drawQR(ctx, cx, cy, B, colors, family, placeholder) {
+    const block = qrBlockSize(ctx, B, family);
+    const url = normalizeUrl(qrUrl.value) || "https://maparte.example";
+    const qr = qrMatrix(url);
+    const count = qr.getModuleCount();
+
+    const top = cy - block.height / 2;
+    const left = cx - block.size / 2;
+    const darkBg = isDarkColor(colors.background);
+    const quiet = block.size * 0.06;
+    const cell = (block.size - quiet * 2) / count;
+
+    ctx.save();
+    if (placeholder) ctx.globalAlpha = 0.35;
+
+    if (darkBg) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(left, top, block.size, block.size);
+    }
+    ctx.fillStyle = darkBg ? "#111111" : colors.text;
+    for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+                // un poquito más grande para que no queden líneas finas entre módulos
+                ctx.fillRect(left + quiet + c * cell, top + quiet + r * cell, cell + 0.5, cell + 0.5);
+            }
+        }
+    }
+
+    if (block.caption) {
+        ctx.fillStyle = colors.coords;
+        ctx.font = `400 ${block.captionSize}px "${family}", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(block.caption, cx, top + block.size + block.captionSize * 1.3);
+    }
+    ctx.restore();
+}
+
+function drawQRPreview() {
+    const visible = state.qr.enabled;
+    qrPreview.hidden = !visible;
+    if (!visible) return;
+
+    const B = Math.min(poster.clientWidth, poster.clientHeight);
+    const ratio = window.devicePixelRatio || 1;
+    const ctx = qrPreview.getContext("2d");
+    const block = qrBlockSize(ctx, B, currentFont());
+
+    qrPreview.style.width = block.width + "px";
+    qrPreview.style.height = block.height + "px";
+    qrPreview.width = Math.round(block.width * ratio);
+    qrPreview.height = Math.round(block.height * ratio);
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, block.width, block.height);
+    drawQR(ctx, block.width / 2, block.height / 2, B, getColors(), currentFont(), !qrUrl.value.trim());
+}
+
+qrEnabled.addEventListener("change", function () {
+    state.qr.enabled = qrEnabled.checked;
+    qrControls.hidden = !qrEnabled.checked;
+    drawQRPreview();
+});
+
+[qrUrl, qrCaption].forEach((input) => input.addEventListener("input", drawQRPreview));
 
 
 /* =========================
@@ -787,7 +1297,8 @@ function skyOptions() {
         lat: state.place.lat,
         lng: state.place.lng,
         date: Sky.localToDate(starDate.value || todayString(), starTime.value, state.timeZone),
-        shape: state.shape,
+        // El corazón y las mitades se recortan afuera: el cielo se dibuja completo
+        shape: state.shape === "circle" ? "circle" : "square",
         colors: { sky: colors.sky, stars: colors.stars, lines: colors.lines },
         showLines: showConstellations.checked,
         showNames: showConstellationNames.checked,
@@ -860,10 +1371,15 @@ function layoutPoster() {
     poster.style.width = W + "px";
     poster.style.height = H + "px";
     poster.style.setProperty("--pb", Math.min(W, H) + "px");
-    poster.classList.toggle("shape-circle", state.shape === "circle");
+    const part = mapPart();
+    poster.classList.toggle("shape-circle", state.shape === "circle" && part === "full");
+    setClip(mapFrame, clipCss(state.shape, part));
+    setClip(sky, clipCss(state.shape, part));
+    setClip(photoLayer, clipCss(state.shape, photoPart()));
+    photoLayer.hidden = !state.photo.enabled;
 
     const rect = computeMapRect(W, H, state.shape);
-    [mapFrame, sky].forEach(function (el) {
+    [mapFrame, sky, photoLayer].forEach(function (el) {
         el.style.left = rect.x + "px";
         el.style.top = rect.y + "px";
         el.style.width = rect.w + "px";
@@ -874,6 +1390,8 @@ function layoutPoster() {
     map.resize();
     updateMarkerPreview();
     requestSkyDraw();
+    drawPhotoPreview();
+    drawQRPreview();
 }
 
 new ResizeObserver(layoutPoster).observe(preview);
@@ -889,8 +1407,11 @@ document.querySelectorAll("[data-shape]").forEach(function (button) {
     button.addEventListener("click", function () {
         document.querySelectorAll("[data-shape]").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
-        state.shape = button.dataset.shape;
-        layoutPoster();
+        keepMapFocus(function () {
+            state.shape = button.dataset.shape;
+            layoutPoster();
+        });
+        updateCoordinatesText();
         scheduleSave();
     });
 });
@@ -936,13 +1457,77 @@ function setMode(mode, initial = false) {
     }
 
     refreshAutoSubtitle();
-    updateCoordinatesText();
     layoutPoster();
+    refocusMap();
+    updateCoordinatesText();
     scheduleSave();
 }
 
 geographicMode.addEventListener("click", () => setMode("geo"));
 starMode.addEventListener("click", () => setMode("star"));
+
+
+/* =========================
+   PLANTILLAS POR OCASIÓN
+========================= */
+
+function setShape(shape) {
+    state.shape = shape;
+    document.querySelectorAll("[data-shape]").forEach((b) => b.classList.toggle("active", b.dataset.shape === shape));
+}
+
+function applyPreset(name) {
+    const preset = PRESETS[name];
+    if (!preset) return;
+
+    setMode(preset.mode);
+
+    state.palette[preset.mode] = preset.palette;
+    fillPaletteOptions();
+    applyPalette(preset.palette);
+
+    setShape(preset.shape);
+    state.photo.enabled = preset.photo;
+    photoEnabled.checked = preset.photo;
+    photoControls.hidden = !preset.photo;
+
+    fontSelect.value = preset.font;
+    applyFont();
+
+    if (preset.christmas) {
+        starDate.value = `${new Date().getFullYear()}-12-24`;
+        starTime.value = "23:59";
+    }
+
+    titleInput.value = preset.christmas ? `NAVIDAD ${starDate.value.slice(0, 4)}` : preset.title;
+    extraInput.value = preset.extra;
+    updateTitle();
+    updateExtra();
+
+    state.subtitleCustom = false;
+    refreshAutoSubtitle();
+
+    document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b.dataset.preset === name));
+
+    state.textPos = defaultTextPositions();
+    layoutPoster();
+    // El lugar que se estaba mirando queda en el centro de la parte del mapa
+    refocusMap();
+    if (state.mode === "geo" && state.marker.type !== "none" && !markerIsVisible()) {
+        state.marker.lng = state.focus.lng;
+        state.marker.lat = state.focus.lat;
+        updateMarkerPreview();
+    }
+    updateCoordinatesText();
+    scheduleSave();
+    setStatus(preset.photo
+        ? "Plantilla lista: cambiá el título y elegí una foto."
+        : "Plantilla lista: cambiá el título a tu gusto.");
+}
+
+document.querySelectorAll("[data-preset]").forEach(function (button) {
+    button.addEventListener("click", () => applyPreset(button.dataset.preset));
+});
 
 
 /* =========================
@@ -966,6 +1551,7 @@ function collectDesign() {
         shape: state.shape,
         place: state.place,
         view: { lng: center.lng, lat: center.lat, zoom: map.getZoom(), bearing: map.getBearing() },
+        focus: state.focus,
         marker: state.marker,
         markerColor: markerColorInput.value,
         palette: state.palette,
@@ -975,6 +1561,9 @@ function collectDesign() {
         title: titleInput.value,
         subtitle: subtitleInput.value,
         subtitleCustom: state.subtitleCustom,
+        extra: extraInput.value,
+        qr: { enabled: state.qr.enabled, url: qrUrl.value, caption: qrCaption.value },
+        photo: { enabled: state.photo.enabled, side: state.photo.side, zoom: state.photo.zoom, ox: state.photo.ox, oy: state.photo.oy },
         font: currentFont(),
         showCoords: showCoordinates.checked,
         textPos: state.textPos,
@@ -992,6 +1581,7 @@ function applyDesign(d) {
     const checkIf = (input, value) => { if (typeof value === "boolean") input.checked = value; };
 
     if (d.place) state.place = d.place;
+    if (d.focus) state.focus = d.focus;
     if (d.marker) state.marker = d.marker;
     if (d.palette) state.palette = d.palette;
     if (d.sharedColors) state.sharedColors = d.sharedColors;
@@ -1007,6 +1597,20 @@ function applyDesign(d) {
     setIf(roadWidthSelect, d.roadWidth);
     setIf(titleInput, d.title);
     setIf(subtitleInput, d.subtitle);
+    setIf(extraInput, d.extra);
+    if (d.qr) {
+        state.qr.enabled = !!d.qr.enabled;
+        qrEnabled.checked = state.qr.enabled;
+        qrControls.hidden = !state.qr.enabled;
+        setIf(qrUrl, d.qr.url);
+        setIf(qrCaption, d.qr.caption);
+    }
+    if (d.photo) {
+        Object.assign(state.photo, d.photo, { img: null });
+        photoEnabled.checked = !!d.photo.enabled;
+        photoControls.hidden = !d.photo.enabled;
+        photoZoom.value = state.photo.zoom || 1;
+    }
     setIf(fontSelect, d.font);
     checkIf(showCoordinates, d.showCoords);
     setIf(posterSizeSelect, d.size);
@@ -1027,7 +1631,8 @@ function applyDesign(d) {
     $("markerHelp").hidden = state.marker.type === "none";
 
     // Los colores de fondo y texto del modo guardado los carga setMode
-    state.textPos = d.textPos || null;
+    // Los diseños anteriores no tenían "texto extra": se completa con la posición por defecto
+    state.textPos = d.textPos ? Object.assign(defaultTextPositions(), d.textPos) : null;
     return d.mode || "geo";
 }
 
@@ -1200,22 +1805,28 @@ async function buildPosterCanvas(dpi) {
         const mapCanvas = await renderMapOffscreen(mapFrame.clientWidth, mapFrame.clientHeight, scale, colors);
 
         ctx.save();
-        if (state.shape === "circle") {
-            ctx.beginPath();
-            ctx.ellipse(rect.x + rect.w / 2, rect.y + rect.h / 2, rect.w / 2, rect.h / 2, 0, 0, Math.PI * 2);
-            ctx.clip();
-        }
+        traceShape(ctx, rect, state.shape, mapPart());
+        ctx.clip();
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(mapCanvas, rect.x, rect.y, rect.w, rect.h);
-        ctx.restore();
 
-        // Marcador
+        // Marcador (queda dentro de la parte del mapa)
         if (state.marker.type !== "none") {
             const point = map.project([state.marker.lng, state.marker.lat]);
             drawMarker(ctx, rect.x + point.x * scale, rect.y + point.y * scale, B * LAYOUT.markerSize, state.marker.type, colors.marker);
         }
+        ctx.restore();
     } else {
+        ctx.save();
+        traceShape(ctx, rect, state.shape, mapPart());
+        ctx.clip();
         Sky.draw(ctx, rect, B, skyOptions());
+        ctx.restore();
+    }
+
+    // Foto compartida
+    if (state.photo.enabled) {
+        drawPhoto(ctx, rect, B);
     }
 
     // 3. Textos
@@ -1224,9 +1835,10 @@ async function buildPosterCanvas(dpi) {
     const texts = {
         title: textElements.title.hidden ? "" : textElements.title.textContent.trim(),
         subtitle: textElements.subtitle.hidden ? "" : textElements.subtitle.textContent.trim(),
+        extra: textElements.extra.hidden ? "" : textElements.extra.textContent.trim(),
         coords: textElements.coords.hidden ? "" : textElements.coords.textContent.trim()
     };
-    const textColors = { title: colors.text, subtitle: colors.coords, coords: colors.coords };
+    const textColors = { title: colors.text, subtitle: colors.coords, extra: colors.text, coords: colors.coords };
 
     for (const key in texts) {
         if (!texts[key]) continue;
@@ -1234,6 +1846,11 @@ async function buildPosterCanvas(dpi) {
         ctx.fillStyle = textColors[key];
         ctx.font = `${style.weight} ${B * style.size}px "${family}", sans-serif`;
         drawSpacedText(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing);
+    }
+
+    // QR
+    if (state.qr.enabled) {
+        drawQR(ctx, state.textPos.qr.x * W, state.textPos.qr.y * H, B, colors, family, false);
     }
 
     // 4. Crédito obligatorio de OpenStreetMap (solo mapa geográfico)
@@ -1268,6 +1885,17 @@ function downloadBlob(blob, filename) {
 
 async function exportPoster() {
     if (state.exporting) return;
+
+    if (state.qr.enabled && !qrUrl.value.trim()) {
+        setStatus('Pegá el link para el código QR, o desactivá "Agregar un código QR".', true);
+        return;
+    }
+
+    if (state.photo.enabled && !state.photo.img) {
+        setStatus('Elegí una foto, o desactivá "Mitad mapa, mitad foto".', true);
+        return;
+    }
+
     state.exporting = true;
     generateButton.disabled = true;
     generateButton.textContent = "GENERANDO…";
@@ -1348,11 +1976,15 @@ generateButton.addEventListener("click", exportPoster);
     if (!state.textPos) {
         state.textPos = defaultTextPositions();
     }
+    if (!state.focus) {
+        state.focus = { lng: initialView.lng, lat: initialView.lat };
+    }
 
     updateTimeZone();
     applyFont();
     updateTitle();
     updateSubtitle();
+    updateExtra();
     updateCoordinatesVisibility();
 
     state.mode = startMode;
