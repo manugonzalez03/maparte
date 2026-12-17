@@ -803,6 +803,13 @@ async function searchPlace(query) {
     return data.length ? data[0] : null;
 }
 
+// Nombre limpio del lugar: "Municipio de Puerto Madryn" → "Puerto Madryn"
+function placeNameFrom(place, fallback) {
+    const address = place.address || {};
+    const name = address.city || address.town || address.village || address.hamlet || place.name || fallback;
+    return String(name).replace(/^(municipio|municipalidad|partido|departamento|ciudad|comuna)\s+de\s+/i, "").trim();
+}
+
 function regionFrom(place) {
     const address = place.address || {};
     const parts = [address.state || address.region || address.county, address.country].filter(Boolean);
@@ -851,7 +858,7 @@ searchButton.addEventListener("click", async function () {
         setPlace({
             lat: parseFloat(place.lat),
             lng: parseFloat(place.lon),
-            name: place.name || query,
+            name: placeNameFrom(place, query),
             region: regionFrom(place)
         }, 13);
 
