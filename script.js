@@ -1468,6 +1468,21 @@ starMode.addEventListener("click", () => setMode("star"));
 
 
 /* =========================
+   PESTAÑAS DEL PANEL "PERSONALIZÁ"
+========================= */
+
+function showTab(name) {
+    document.querySelectorAll("[data-tab]").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+    document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== name; });
+    document.querySelector(".tab-panels").scrollTop = 0;
+}
+
+document.querySelectorAll("[data-tab]").forEach(function (tab) {
+    tab.addEventListener("click", () => showTab(tab.dataset.tab));
+});
+
+
+/* =========================
    PLANTILLAS POR OCASIÓN
 ========================= */
 
@@ -1508,6 +1523,7 @@ function applyPreset(name) {
     refreshAutoSubtitle();
 
     document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b.dataset.preset === name));
+    showTab(preset.photo ? "forma" : "texto");
 
     state.textPos = defaultTextPositions();
     layoutPoster();
@@ -1521,7 +1537,7 @@ function applyPreset(name) {
     updateCoordinatesText();
     scheduleSave();
     setStatus(preset.photo
-        ? "Plantilla lista: cambiá el título y elegí una foto."
+        ? "Plantilla lista: elegí una foto y cambiá el título en la pestaña Texto."
         : "Plantilla lista: cambiá el título a tu gusto.");
 }
 
@@ -1650,9 +1666,11 @@ function scheduleSave() {
     }, 400);
 }
 
-// Cualquier cambio en el panel actualiza el link
-document.querySelector(".controls").addEventListener("input", scheduleSave);
-document.querySelector(".controls").addEventListener("change", scheduleSave);
+// Cualquier cambio en los paneles actualiza el link
+document.querySelectorAll(".controls").forEach(function (panel) {
+    panel.addEventListener("input", scheduleSave);
+    panel.addEventListener("change", scheduleSave);
+});
 
 copyLinkButton.addEventListener("click", async function () {
     clearTimeout(saveTimer);

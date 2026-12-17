@@ -56,10 +56,11 @@
 
 
         <!-- =========================
-             PANEL DE CONTROLES
+             PANEL IZQUIERDO · EMPEZÁ
+             Decisiones generales: tipo de mapa, ocasión, lugar y fecha
         ========================== -->
 
-        <aside class="controls">
+        <aside class="controls controls-left">
 
             <h1>Diseñá tu mapa</h1>
 
@@ -67,6 +68,8 @@
                 Diseñá una lámina de la ciudad o memento que atesores.
                 Para regalar o regalarte.
             </p>
+
+
 
 
 
@@ -176,378 +179,6 @@
 
             </section>
 
-
-
-            <!-- =========================
-                 ESTILO Y COLORES
-            ========================== -->
-
-            <section class="control-section">
-
-                <h2>Estilo y colores</h2>
-
-                <label for="palette">Paleta</label>
-
-                <!-- Las opciones se cargan desde script.js según el modo -->
-                <select id="palette" class="custom-select"></select>
-
-                <div class="color-grid">
-
-                    <div class="color-control">
-                        <label for="backgroundColor">Fondo</label>
-                        <input type="color" id="backgroundColor" value="#FFF9FB">
-                    </div>
-
-                    <!-- Mapa geográfico -->
-                    <div class="color-control geo-only">
-                        <label for="terrainColor">Terreno</label>
-                        <input type="color" id="terrainColor" value="#E8E8E8">
-                    </div>
-
-                    <div class="color-control geo-only">
-                        <label for="waterColor">Agua</label>
-                        <input type="color" id="waterColor" value="#A9DDD6">
-                    </div>
-
-                    <div class="color-control geo-only">
-                        <label for="roadColor">Calles</label>
-                        <input type="color" id="roadColor" value="#D982A6">
-                    </div>
-
-                    <!-- Mapa estelar -->
-                    <div class="color-control star-only" hidden>
-                        <label for="skyColor">Cielo</label>
-                        <input type="color" id="skyColor" value="#1E2240">
-                    </div>
-
-                    <div class="color-control star-only" hidden>
-                        <label for="starColor">Estrellas</label>
-                        <input type="color" id="starColor" value="#FFFFFF">
-                    </div>
-
-                    <div class="color-control star-only" hidden>
-                        <label for="lineColor">Líneas</label>
-                        <input type="color" id="lineColor" value="#D982A6">
-                    </div>
-
-                </div>
-
-                <div class="geo-only">
-
-                    <label for="roadWidth" class="spaced-label">Grosor de calles</label>
-
-                    <select id="roadWidth" class="custom-select">
-                        <option value="0.6">Fino</option>
-                        <option value="1" selected>Normal</option>
-                        <option value="1.6">Grueso</option>
-                    </select>
-
-                </div>
-
-            </section>
-
-
-
-            <!-- =========================
-                 ELEMENTOS DEL CIELO
-            ========================== -->
-
-            <section class="control-section star-only" hidden>
-
-                <h2>Elementos del cielo</h2>
-
-                <label class="checkbox">
-                    <input type="checkbox" id="showConstellations" checked>
-                    <span>Líneas de constelaciones</span>
-                </label>
-
-                <label class="checkbox">
-                    <input type="checkbox" id="showConstellationNames">
-                    <span>Nombres de constelaciones</span>
-                </label>
-
-                <label class="checkbox">
-                    <input type="checkbox" id="showGrid">
-                    <span>Cuadrícula</span>
-                </label>
-
-            </section>
-
-
-
-            <!-- =========================
-                 MARCADOR (mapa geográfico)
-            ========================== -->
-
-            <section class="control-section geo-only">
-
-                <h2>Marcador</h2>
-
-                <div class="marker-options">
-
-                    <button type="button" class="shape-option active" data-marker="none">
-                        <span class="shape-icon">∅</span>
-                        <span>Ninguno</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-marker="heart">
-                        <span class="shape-icon">♥</span>
-                        <span>Corazón</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-marker="pin">
-                        <span class="shape-icon">📍</span>
-                        <span>Pin</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-marker="dot">
-                        <span class="shape-icon">●</span>
-                        <span>Punto</span>
-                    </button>
-
-                </div>
-
-                <div class="color-control marker-color" id="markerColorRow" hidden>
-                    <label for="markerColor">Color del marcador</label>
-                    <input type="color" id="markerColor" value="#E0457B">
-                </div>
-
-                <p class="drag-help" id="markerHelp" hidden>
-                    Arrastrá el marcador hasta el lugar que quieras, o hacé clic en el mapa para llevarlo ahí.
-                </p>
-
-            </section>
-
-
-
-            <!-- =========================
-                 FORMA DEL MAPA
-            ========================== -->
-
-            <section class="control-section">
-
-                <h2>Forma del mapa</h2>
-
-                <div class="shape-options">
-
-                    <button type="button" class="shape-option active" data-shape="rect">
-                        <span class="shape-icon">▭</span>
-                        <span>Rectangular</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-shape="square">
-                        <span class="shape-icon">■</span>
-                        <span>Cuadrado</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-shape="circle">
-                        <span class="shape-icon">●</span>
-                        <span>Circular</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-shape="heart">
-                        <span class="shape-icon">♥</span>
-                        <span>Corazón</span>
-                    </button>
-
-                    <button type="button" class="shape-option" data-shape="full">
-                        <span class="shape-icon">▣</span>
-                        <span>Completo</span>
-                    </button>
-
-                </div>
-
-            </section>
-
-
-
-            <!-- =========================
-                 FOTO COMPARTIDA
-            ========================== -->
-
-            <section class="control-section">
-
-                <h2>Foto</h2>
-
-                <label class="checkbox first-checkbox">
-                    <input type="checkbox" id="photoEnabled">
-                    <span>Mitad mapa, mitad foto</span>
-                </label>
-
-                <div id="photoControls" hidden>
-
-                    <input type="file" id="photoInput" accept="image/*" hidden>
-
-                    <button type="button" id="photoButton" class="search-button">
-                        Elegir foto
-                    </button>
-
-                    <label for="photoZoom" class="spaced-label">Zoom de la foto</label>
-                    <input type="range" id="photoZoom" min="1" max="3" step="0.01" value="1">
-
-                    <button type="button" id="photoSwap" class="reset-position-button spaced-button">
-                        ⇄ Cambiar de lado
-                    </button>
-
-                    <p class="drag-help">
-                        Arrastrá la foto en la lámina para encuadrarla. La foto queda
-                        solo en tu navegador: no se guarda en el link del diseño.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-
-            <!-- =========================
-                 CÓDIGO QR
-            ========================== -->
-
-            <section class="control-section">
-
-                <h2>Código QR</h2>
-
-                <label class="checkbox first-checkbox">
-                    <input type="checkbox" id="qrEnabled">
-                    <span>Agregar un código QR</span>
-                </label>
-
-                <div id="qrControls" hidden>
-
-                    <label for="qrUrl" class="spaced-label">Link</label>
-                    <input type="text" id="qrUrl" inputmode="url"
-                        placeholder="Canción de Spotify, video o álbum de fotos">
-
-                    <label for="qrCaption" class="spaced-label">Texto debajo del código</label>
-                    <input type="text" id="qrCaption" value="Escaneá y escuchá nuestra canción">
-
-                    <p class="drag-help">
-                        Arrastrá el código en la lámina para ubicarlo. Probalo con la
-                        cámara del celular antes de imprimir.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-
-            <!-- =========================
-                 TEXTO
-            ========================== -->
-
-            <section class="control-section">
-
-                <h2>Texto</h2>
-
-                <label for="mapTitle">Título</label>
-                <input type="text" id="mapTitle" placeholder="TRELEW">
-
-                <label for="mapSubtitle" class="spaced-label">Subtítulo</label>
-                <input type="text" id="mapSubtitle" placeholder="Ej. Chubut, Argentina · o una dedicatoria">
-
-                <label for="mapExtra" class="spaced-label">Texto extra</label>
-                <input type="text" id="mapExtra" placeholder="Ej. El cielo del día que llegaste">
-
-                <label for="fontFamily" class="spaced-label">Tipografía</label>
-
-                <select id="fontFamily" class="custom-select">
-                    <option value="Poppins">Poppins · moderna</option>
-                    <option value="Montserrat">Montserrat · geométrica</option>
-                    <option value="Josefin Sans">Josefin Sans · elegante</option>
-                    <option value="Playfair Display">Playfair Display · clásica</option>
-                    <option value="Cormorant Garamond">Cormorant Garamond · romántica</option>
-                </select>
-
-                <div class="color-grid">
-
-                    <div class="color-control">
-                        <label for="textColor">Título</label>
-                        <input type="color" id="textColor" value="#333333">
-                    </div>
-
-                    <div class="color-control">
-                        <label for="coordinatesColor">Detalles</label>
-                        <input type="color" id="coordinatesColor" value="#888888">
-                    </div>
-
-                </div>
-
-                <label class="checkbox">
-                    <input type="checkbox" id="showCoordinates" checked>
-                    <span>Mostrar coordenadas</span>
-                </label>
-
-                <p class="drag-help">
-                    Arrastrá los textos de la lámina para ubicarlos donde quieras.
-                </p>
-
-                <button type="button" id="resetTextPosition" class="reset-position-button">
-                    Restablecer posiciones
-                </button>
-
-            </section>
-
-
-
-            <!-- =========================
-                 FORMATO DE LÁMINA
-            ========================== -->
-
-            <section class="control-section">
-
-                <h2>Formato de lámina</h2>
-
-                <label for="posterSize">Tamaño</label>
-
-                <select id="posterSize" class="custom-select">
-                    <option value="a4">A4 · 21 × 29,7 cm</option>
-                    <option value="a3">A3 · 29,7 × 42 cm</option>
-                    <option value="30x40" selected>30 × 40 cm</option>
-                    <option value="50x70">50 × 70 cm</option>
-                </select>
-
-                <label for="posterOrientation" class="spaced-label">Orientación</label>
-
-                <select id="posterOrientation" class="custom-select">
-                    <option value="vertical">Vertical</option>
-                    <option value="horizontal">Horizontal</option>
-                </select>
-
-                <label for="exportFormat" class="spaced-label">Formato de archivo</label>
-
-                <select id="exportFormat" class="custom-select">
-                    <option value="png">PNG (imagen)</option>
-                    <option value="pdf">PDF (para imprenta)</option>
-                </select>
-
-            </section>
-
-
-
-            <!-- =========================
-                 GENERAR
-            ========================== -->
-
-            <section class="control-section">
-
-                <button type="button" id="generateButton" class="generate-button">
-                    GENERAR LÁMINA
-                </button>
-
-                <p id="exportStatus" class="export-status" aria-live="polite"></p>
-
-                <button type="button" id="copyLinkButton" class="reset-position-button">
-                    Copiar link de este diseño
-                </button>
-
-                <p class="drag-help">
-                    El link guarda todo el diseño: sirve para retomarlo o para compartirlo.
-                </p>
-
-            </section>
-
         </aside>
 
 
@@ -590,6 +221,413 @@
             </div>
 
         </section>
+
+
+
+        <!-- =========================
+             PANEL DERECHO · PERSONALIZÁ
+             Todo lo que cambia el diseño de la lámina, en pestañas
+        ========================== -->
+
+        <aside class="controls controls-right">
+
+            <h2 class="panel-title">Personalizá tu lámina</h2>
+
+            <nav class="tabs" role="tablist">
+                <button type="button" class="tab active" data-tab="estilo">Estilo</button>
+                <button type="button" class="tab" data-tab="forma">Forma</button>
+                <button type="button" class="tab" data-tab="texto">Texto</button>
+                <button type="button" class="tab" data-tab="extras">Extras</button>
+                <button type="button" class="tab" data-tab="tamano">Tamaño</button>
+            </nav>
+
+            <div class="tab-panels">
+
+                <div class="tab-panel" data-panel="estilo">
+
+                <!-- =========================
+                     ESTILO Y COLORES
+                ========================== -->
+
+                <section class="control-section">
+
+                    <h2>Estilo y colores</h2>
+
+                    <label for="palette">Paleta</label>
+
+                    <!-- Las opciones se cargan desde script.js según el modo -->
+                    <select id="palette" class="custom-select"></select>
+
+                    <div class="color-grid">
+
+                        <div class="color-control">
+                            <label for="backgroundColor">Fondo</label>
+                            <input type="color" id="backgroundColor" value="#FFF9FB">
+                        </div>
+
+                        <!-- Mapa geográfico -->
+                        <div class="color-control geo-only">
+                            <label for="terrainColor">Terreno</label>
+                            <input type="color" id="terrainColor" value="#E8E8E8">
+                        </div>
+
+                        <div class="color-control geo-only">
+                            <label for="waterColor">Agua</label>
+                            <input type="color" id="waterColor" value="#A9DDD6">
+                        </div>
+
+                        <div class="color-control geo-only">
+                            <label for="roadColor">Calles</label>
+                            <input type="color" id="roadColor" value="#D982A6">
+                        </div>
+
+                        <!-- Mapa estelar -->
+                        <div class="color-control star-only" hidden>
+                            <label for="skyColor">Cielo</label>
+                            <input type="color" id="skyColor" value="#1E2240">
+                        </div>
+
+                        <div class="color-control star-only" hidden>
+                            <label for="starColor">Estrellas</label>
+                            <input type="color" id="starColor" value="#FFFFFF">
+                        </div>
+
+                        <div class="color-control star-only" hidden>
+                            <label for="lineColor">Líneas</label>
+                            <input type="color" id="lineColor" value="#D982A6">
+                        </div>
+
+                    </div>
+
+                    <div class="geo-only">
+
+                        <label for="roadWidth" class="spaced-label">Grosor de calles</label>
+
+                        <select id="roadWidth" class="custom-select">
+                            <option value="0.6">Fino</option>
+                            <option value="1" selected>Normal</option>
+                            <option value="1.6">Grueso</option>
+                        </select>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- =========================
+                     ELEMENTOS DEL CIELO
+                ========================== -->
+
+                <section class="control-section star-only" hidden>
+
+                    <h2>Elementos del cielo</h2>
+
+                    <label class="checkbox">
+                        <input type="checkbox" id="showConstellations" checked>
+                        <span>Líneas de constelaciones</span>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox" id="showConstellationNames">
+                        <span>Nombres de constelaciones</span>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox" id="showGrid">
+                        <span>Cuadrícula</span>
+                    </label>
+
+                </section>
+
+                </div>
+
+                <div class="tab-panel" data-panel="forma" hidden>
+
+                <!-- =========================
+                     FORMA DEL MAPA
+                ========================== -->
+
+                <section class="control-section">
+
+                    <h2>Forma del mapa</h2>
+
+                    <div class="shape-options">
+
+                        <button type="button" class="shape-option active" data-shape="rect">
+                            <span class="shape-icon">▭</span>
+                            <span>Rectangular</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-shape="square">
+                            <span class="shape-icon">■</span>
+                            <span>Cuadrado</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-shape="circle">
+                            <span class="shape-icon">●</span>
+                            <span>Circular</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-shape="heart">
+                            <span class="shape-icon">♥</span>
+                            <span>Corazón</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-shape="full">
+                            <span class="shape-icon">▣</span>
+                            <span>Completo</span>
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- =========================
+                     FOTO COMPARTIDA
+                ========================== -->
+
+                <section class="control-section">
+
+                    <h2>Foto</h2>
+
+                    <label class="checkbox first-checkbox">
+                        <input type="checkbox" id="photoEnabled">
+                        <span>Mitad mapa, mitad foto</span>
+                    </label>
+
+                    <div id="photoControls" hidden>
+
+                        <input type="file" id="photoInput" accept="image/*" hidden>
+
+                        <button type="button" id="photoButton" class="search-button">
+                            Elegir foto
+                        </button>
+
+                        <label for="photoZoom" class="spaced-label">Zoom de la foto</label>
+                        <input type="range" id="photoZoom" min="1" max="3" step="0.01" value="1">
+
+                        <button type="button" id="photoSwap" class="reset-position-button spaced-button">
+                            ⇄ Cambiar de lado
+                        </button>
+
+                        <p class="drag-help">
+                            Arrastrá la foto en la lámina para encuadrarla. La foto queda
+                            solo en tu navegador: no se guarda en el link del diseño.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                </div>
+
+                <div class="tab-panel" data-panel="texto" hidden>
+
+                <!-- =========================
+                     TEXTO
+                ========================== -->
+
+                <section class="control-section">
+
+                    <h2>Texto</h2>
+
+                    <label for="mapTitle">Título</label>
+                    <input type="text" id="mapTitle" placeholder="TRELEW">
+
+                    <label for="mapSubtitle" class="spaced-label">Subtítulo</label>
+                    <input type="text" id="mapSubtitle" placeholder="Ej. Chubut, Argentina · o una dedicatoria">
+
+                    <label for="mapExtra" class="spaced-label">Texto extra</label>
+                    <input type="text" id="mapExtra" placeholder="Ej. El cielo del día que llegaste">
+
+                    <label for="fontFamily" class="spaced-label">Tipografía</label>
+
+                    <select id="fontFamily" class="custom-select">
+                        <option value="Poppins">Poppins · moderna</option>
+                        <option value="Montserrat">Montserrat · geométrica</option>
+                        <option value="Josefin Sans">Josefin Sans · elegante</option>
+                        <option value="Playfair Display">Playfair Display · clásica</option>
+                        <option value="Cormorant Garamond">Cormorant Garamond · romántica</option>
+                    </select>
+
+                    <div class="color-grid">
+
+                        <div class="color-control">
+                            <label for="textColor">Título</label>
+                            <input type="color" id="textColor" value="#333333">
+                        </div>
+
+                        <div class="color-control">
+                            <label for="coordinatesColor">Detalles</label>
+                            <input type="color" id="coordinatesColor" value="#888888">
+                        </div>
+
+                    </div>
+
+                    <label class="checkbox">
+                        <input type="checkbox" id="showCoordinates" checked>
+                        <span>Mostrar coordenadas</span>
+                    </label>
+
+                    <p class="drag-help">
+                        Arrastrá los textos de la lámina para ubicarlos donde quieras.
+                    </p>
+
+                    <button type="button" id="resetTextPosition" class="reset-position-button">
+                        Restablecer posiciones
+                    </button>
+
+                </section>
+
+                </div>
+
+                <div class="tab-panel" data-panel="extras" hidden>
+
+                <!-- =========================
+                     MARCADOR (mapa geográfico)
+                ========================== -->
+
+                <section class="control-section geo-only">
+
+                    <h2>Marcador</h2>
+
+                    <div class="marker-options">
+
+                        <button type="button" class="shape-option active" data-marker="none">
+                            <span class="shape-icon">∅</span>
+                            <span>Ninguno</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-marker="heart">
+                            <span class="shape-icon">♥</span>
+                            <span>Corazón</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-marker="pin">
+                            <span class="shape-icon">📍</span>
+                            <span>Pin</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-marker="dot">
+                            <span class="shape-icon">●</span>
+                            <span>Punto</span>
+                        </button>
+
+                    </div>
+
+                    <div class="color-control marker-color" id="markerColorRow" hidden>
+                        <label for="markerColor">Color del marcador</label>
+                        <input type="color" id="markerColor" value="#E0457B">
+                    </div>
+
+                    <p class="drag-help" id="markerHelp" hidden>
+                        Arrastrá el marcador hasta el lugar que quieras, o hacé clic en el mapa para llevarlo ahí.
+                    </p>
+
+                </section>
+
+
+
+                <!-- =========================
+                     CÓDIGO QR
+                ========================== -->
+
+                <section class="control-section">
+
+                    <h2>Código QR</h2>
+
+                    <label class="checkbox first-checkbox">
+                        <input type="checkbox" id="qrEnabled">
+                        <span>Agregar un código QR</span>
+                    </label>
+
+                    <div id="qrControls" hidden>
+
+                        <label for="qrUrl" class="spaced-label">Link</label>
+                        <input type="text" id="qrUrl" inputmode="url"
+                            placeholder="Canción de Spotify, video o álbum de fotos">
+
+                        <label for="qrCaption" class="spaced-label">Texto debajo del código</label>
+                        <input type="text" id="qrCaption" value="Escaneá y escuchá nuestra canción">
+
+                        <p class="drag-help">
+                            Arrastrá el código en la lámina para ubicarlo. Probalo con la
+                            cámara del celular antes de imprimir.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                </div>
+
+                <div class="tab-panel" data-panel="tamano" hidden>
+
+                <!-- =========================
+                     FORMATO DE LÁMINA
+                ========================== -->
+
+                <section class="control-section">
+
+                    <h2>Formato de lámina</h2>
+
+                    <label for="posterSize">Tamaño</label>
+
+                    <select id="posterSize" class="custom-select">
+                        <option value="a4">A4 · 21 × 29,7 cm</option>
+                        <option value="a3">A3 · 29,7 × 42 cm</option>
+                        <option value="30x40" selected>30 × 40 cm</option>
+                        <option value="50x70">50 × 70 cm</option>
+                    </select>
+
+                    <label for="posterOrientation" class="spaced-label">Orientación</label>
+
+                    <select id="posterOrientation" class="custom-select">
+                        <option value="vertical">Vertical</option>
+                        <option value="horizontal">Horizontal</option>
+                    </select>
+
+                    <label for="exportFormat" class="spaced-label">Formato de archivo</label>
+
+                    <select id="exportFormat" class="custom-select">
+                        <option value="png">PNG (imagen)</option>
+                        <option value="pdf">PDF (para imprenta)</option>
+                    </select>
+
+                </section>
+
+                </div>
+
+            </div>
+
+            <div class="panel-footer">
+
+            <!-- =========================
+                 GENERAR
+            ========================== -->
+
+            <section class="control-section">
+
+                <button type="button" id="generateButton" class="generate-button">
+                    GENERAR LÁMINA
+                </button>
+
+                <p id="exportStatus" class="export-status" aria-live="polite"></p>
+
+                <button type="button" id="copyLinkButton" class="link-button"
+                    title="El link guarda todo el diseño: sirve para retomarlo o para compartirlo.">
+                    🔗 Copiar link de este diseño
+                </button>
+
+            </section>
+
+            </div>
+
+        </aside>
+
 
     </main>
 

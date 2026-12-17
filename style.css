@@ -82,7 +82,7 @@ body {
     width: 100%;
     height: calc(100vh - 70px);
     display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: 290px minmax(0, 1fr) 330px;
     overflow: hidden;
 }
 
@@ -92,12 +92,101 @@ body {
 ========================= */
 
 .controls {
-    width: 320px;
-    padding: 35px;
-    border-right: 1px solid #eeeeee;
+    min-width: 0;
     background: #ffffff;
-    overflow-y: auto;
     overflow-x: hidden;
+}
+
+/* Izquierda: empezá (se desplaza sola si no entra) */
+.controls-left {
+    padding: 30px 28px;
+    border-right: 1px solid #eeeeee;
+    overflow-y: auto;
+}
+
+/* Derecha: personalizá, con pestañas y el botón siempre a la vista */
+.controls-right {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #eeeeee;
+    min-height: 0;
+}
+
+.panel-title {
+    margin: 0;
+    padding: 26px 28px 14px;
+    font-size: 18px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.3px;
+}
+
+.tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 20px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px 2px 11px;
+    border-radius: 0;
+    background: transparent;
+    color: #888888;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+
+.tab:hover {
+    color: var(--rosa);
+}
+
+.tab.active {
+    color: var(--rosa);
+    border-bottom-color: var(--rosa);
+}
+
+.tab-panels {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px 28px 4px;
+}
+
+.panel-footer {
+    padding: 16px 28px 14px;
+    border-top: 1px solid #eeeeee;
+    background: #ffffff;
+}
+
+.panel-footer .control-section {
+    margin-bottom: 0;
+}
+
+.panel-footer .export-status {
+    margin-top: 8px;
+}
+
+.panel-footer .export-status:empty {
+    display: none;
+}
+
+.link-button {
+    display: block;
+    margin: 8px auto 0;
+    padding: 4px 8px;
+    background: transparent;
+    color: #888888;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.link-button:hover {
+    color: var(--rosa);
 }
 
 .controls h1 {
@@ -691,15 +780,79 @@ input[type="range"] {
 
     .controls {
         width: 100%;
+        overflow: visible;
+    }
+
+    .controls-left {
         padding: 25px;
         border-right: none;
         border-bottom: 1px solid #eeeeee;
+    }
+
+    .controls-right {
+        border-left: none;
+    }
+
+    .panel-title {
+        padding: 25px 25px 12px;
+    }
+
+    .tabs {
+        padding: 0 12px;
+        position: sticky;
+        top: 0;
+        background: #ffffff;
+        z-index: 20;
+    }
+
+    .tab-panels {
         overflow: visible;
+        padding: 22px 25px 4px;
+    }
+
+    .panel-footer {
+        padding: 16px 25px 30px;
     }
 
     /* En el celular la vista previa va primero */
     .preview {
         order: -1;
+        padding: 20px;
+    }
+}
+
+
+/* =========================
+   PANTALLAS MEDIANAS (notebooks chicas, tablets)
+========================= */
+
+@media (min-width: 701px) and (max-width: 1150px) {
+
+    .app {
+        grid-template-columns: 250px minmax(0, 1fr) 290px;
+    }
+
+    .controls-left {
+        padding: 24px 20px;
+    }
+
+    .panel-title {
+        padding: 22px 20px 12px;
+    }
+
+    .tabs {
+        padding: 0 12px;
+    }
+
+    .tab-panels {
+        padding: 20px 20px 4px;
+    }
+
+    .panel-footer {
+        padding: 14px 20px 12px;
+    }
+
+    .preview {
         padding: 20px;
     }
 }
