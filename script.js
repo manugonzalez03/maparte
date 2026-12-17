@@ -15,6 +15,27 @@
 
 
 /* =========================
+   DATOS DE LA TIENDA (completar)
+========================= */
+
+const SHOP = {
+    // Número de WhatsApp de Maparte: código de país + área + número, sin "+" ni espacios.
+    // Ejemplo: "5492804123456". Vacío = WhatsApp deja elegir a quién mandarlo.
+    whatsapp: "",
+
+    // Links a los productos en la tienda online (Tiendanube), uno por tamaño.
+    // Vacío = no se muestra el botón "Ir a pagar".
+    storeLinks: { a5: "", a4: "", a3: "" },
+
+    // Dirección pública de la app (se usa en los links de los pedidos)
+    publicUrl: "https://manugonzalez03.github.io/maparte/"
+};
+
+// Acceso Maparte: huella (SHA-256) de la clave. La clave no se guarda en el código.
+const ADMIN_HASH = "a085dadb5b83a71a3bdf9daa927d8d9569201fa154cec1db0a96ff6bf7ebfeb4";
+
+
+/* =========================
    CONFIGURACIÓN
 ========================= */
 
@@ -159,6 +180,10 @@ const posterOrientation = $("posterOrientation");
 const exportFormat = $("exportFormat");
 const generateButton = $("generateButton");
 const exportStatus = $("exportStatus");
+const orderButton = $("orderButton");
+const adminLink = $("adminLink");
+const watermark = $("watermark");
+const orderDialog = $("orderDialog");
 
 const preview = $("preview");
 const poster = $("poster");
@@ -577,6 +602,40 @@ function decodeDesign(text) {
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     return JSON.parse(new TextDecoder().decode(bytes));
 }
+
+// Versión comprimida del link (más corta, para los pedidos por WhatsApp)
+const roundNumbers = (key, value) => (typeof value === "number" ? Math.round(value * 1e6) / 1e6 : value);
+
+function bytesToBase64Url(bytes) {
+    let binary = "";
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function encodeDesignShort(design) {
+    const json = JSON.stringify(design, roundNumbers);
+    if (typeof CompressionStream === "undefined") {
+        return "d=" + bytesToBase64Url(new TextEncoder().encode(json));
+    }
+    const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    return "z=" + bytesToBase64Url(bytes);
+}
+
+// Si el link viene comprimido (#z=), se descomprime y se recarga la página con el diseño
+(function expandShortLink() {
+    const match = location.hash.match(/^#z=(.+)$/);
+    if (!match || typeof DecompressionStream === "undefined") return;
+    const base64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    new Response(stream).text()
+        .then(function (json) {
+            history.replaceState(null, "", "#d=" + encodeDesign(JSON.parse(json)));
+            location.reload();
+        })
+        .catch((error) => console.warn("El link del diseño no se pudo leer:", error));
+})();
 
 function readDesignFromUrl() {
     const match = location.hash.match(/^#d=(.+)$/);
@@ -1082,6 +1141,7 @@ photoInput.addEventListener("change", function () {
         state.photo.oy = 0;
         photoZoom.value = 1;
         photoButton.textContent = "Cambiar foto";
+        setStatus("");
         drawPhotoPreview();
         scheduleSave();
     };
@@ -1259,6 +1319,8 @@ function layoutPoster() {
         el.style.width = rect.w + "px";
         el.style.height = rect.h + "px";
     });
+
+    watermark.style.backgroundSize = Math.round(Math.min(W, H) * 0.55) + "px auto";
 
     placeTexts();
     map.resize();
@@ -1817,6 +1879,197 @@ async function exportPoster() {
 }
 
 generateButton.addEventListener("click", exportPoster);
+
+
+/* =========================
+   MARCA DE AGUA
+   Se ve en la vista previa de las clientas. No sale en el archivo
+   que genera Maparte con su acceso.
+========================= */
+
+(function makeWatermarkTile() {
+    const tile = document.createElement("canvas");
+    tile.width = 440;
+    tile.height = 260;
+    const ctx = tile.getContext("2d");
+    ctx.translate(tile.width / 2, tile.height / 2);
+    ctx.rotate(-25 * Math.PI / 180);
+    ctx.font = '700 30px "Poppins", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.10)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.strokeText("MAPARTE", 0, -14);
+    ctx.fillText("MAPARTE", 0, -14);
+    ctx.font = '500 15px "Poppins", sans-serif';
+    ctx.lineWidth = 2;
+    ctx.strokeText("VISTA PREVIA", 0, 18);
+    ctx.fillText("VISTA PREVIA", 0, 18);
+    watermark.style.backgroundImage = `url(${tile.toDataURL()})`;
+})();
+
+
+/* =========================
+   ACCESO MAPARTE
+   Con la clave se ve la lámina sin marca de agua y aparece
+   "GENERAR LÁMINA" para descargar el archivo final.
+   (Ojo: protege contra el uso común, no contra alguien que
+   sepa programar. Lo importante es que el archivo final lo
+   hacés vos después del pago.)
+========================= */
+
+const ADMIN_KEY = "maparte-acceso";
+
+async function sha256(text) {
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function setAdmin(on) {
+    document.body.classList.toggle("admin", on);
+    generateButton.hidden = !on;
+    orderButton.hidden = on;
+    adminLink.textContent = on ? "Salir del acceso Maparte" : "Acceso Maparte";
+    try {
+        if (on) localStorage.setItem(ADMIN_KEY, ADMIN_HASH);
+        else localStorage.removeItem(ADMIN_KEY);
+    } catch (error) { /* el navegador no deja guardar: se pide la clave cada vez */ }
+}
+
+adminLink.addEventListener("click", async function () {
+    if (document.body.classList.contains("admin")) {
+        setAdmin(false);
+        setStatus("");
+        return;
+    }
+    const password = prompt("Clave de Maparte:");
+    if (!password) return;
+    try {
+        if (await sha256(password.trim()) === ADMIN_HASH) {
+            setAdmin(true);
+            setStatus("Acceso Maparte activo: podés generar la lámina sin marca de agua.");
+        } else {
+            alert("Clave incorrecta.");
+        }
+    } catch (error) {
+        alert("Este navegador no permite verificar la clave. Abrí la app desde su dirección segura (https).");
+    }
+});
+
+(function restoreAdmin() {
+    let saved = null;
+    try {
+        saved = localStorage.getItem(ADMIN_KEY);
+    } catch (error) { /* nada */ }
+    setAdmin(saved === ADMIN_HASH);
+})();
+
+
+/* =========================
+   PEDIDOS
+   "PEDIR ESTA LÁMINA" abre un resumen y manda el pedido por
+   WhatsApp con el link del diseño. Con ese link, Maparte abre
+   el diseño exacto y genera el archivo final.
+========================= */
+
+function designBaseUrl() {
+    return location.protocol === "https:" ? location.origin + location.pathname : SHOP.publicUrl;
+}
+
+function designUrl() {
+    return designBaseUrl() + "#d=" + encodeDesign(collectDesign());
+}
+
+// El link corto se prepara al abrir la ventana de pedido
+let orderLink = null;
+
+async function prepareOrderLink() {
+    orderLink = null;
+    try {
+        orderLink = designBaseUrl() + "#" + await encodeDesignShort(collectDesign());
+    } catch (error) {
+        orderLink = designUrl();
+    }
+}
+
+function orderSummaryItems() {
+    const mm = getPosterMm();
+    const occasionSelect = $("occasion");
+    const occasion = occasionSelect.value ? occasionSelect.selectedOptions[0].textContent.replace(/^\S+\s/, "") : "";
+    const cm = (v) => (v / 10).toLocaleString("es-AR");
+    const items = [
+        ["Tipo", state.mode === "star" ? "Mapa estelar" : "Mapa de ciudad"]
+    ];
+    if (occasion) items.push(["Ocasión", occasion]);
+    items.push(["Lugar", state.place.name + (state.place.region ? ` (${state.place.region})` : "")]);
+    if (state.mode === "star") items.push(["Momento", formatStarMoment()]);
+    if (titleInput.value.trim()) items.push(["Título", titleInput.value.trim().toUpperCase()]);
+    if (extraInput.value.trim()) items.push(["Texto", extraInput.value.trim()]);
+    items.push(["Tamaño", `${mm.label} · ${cm(mm.w)} × ${cm(mm.h)} cm`]);
+    items.push(["Foto", state.photo.enabled ? "Sí" : "No"]);
+    return items;
+}
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+orderButton.addEventListener("click", function () {
+    if (state.photo.enabled && !state.photo.img) {
+        setStatus('Elegí una foto para ver cómo queda (pestaña Forma). Después la mandás por WhatsApp.', true);
+        return;
+    }
+    setStatus("");
+
+    $("orderSummary").innerHTML = orderSummaryItems()
+        .map(([k, v]) => `<li><b>${escapeHtml(k)}:</b> ${escapeHtml(v)}</li>`)
+        .join("");
+
+    $("orderHelp").textContent = state.photo.enabled
+        ? "Se abre WhatsApp con tu diseño listo para enviar. Adjuntá la foto en ese mismo chat."
+        : "Se abre WhatsApp con tu diseño listo para enviar.";
+
+    const storeLink = SHOP.storeLinks[posterSizeSelect.value];
+    const storeButton = $("orderStoreLink");
+    storeButton.hidden = !storeLink;
+    if (storeLink) storeButton.href = storeLink;
+
+    prepareOrderLink();
+    orderDialog.showModal();
+});
+
+$("orderWhatsApp").addEventListener("click", function () {
+    const type = orderDialog.querySelector('input[name="orderType"]:checked').value;
+    const name = $("orderName").value.trim();
+    const code = "MP-" + Date.now().toString(36).slice(-5).toUpperCase();
+
+    const lines = ["¡Hola Maparte! Quiero pedir esta lámina:", ""];
+    orderSummaryItems().forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
+    lines.push(`• Formato: ${type}`);
+    if (name) lines.push(`• Nombre: ${name}`);
+    lines.push(`• Pedido: ${code}`);
+    lines.push("", "Mi diseño:", orderLink || designUrl());
+    if (state.photo.enabled) lines.push("", "Te adjunto la foto en este chat 📷");
+
+    const text = encodeURIComponent(lines.join("\n"));
+    const url = SHOP.whatsapp
+        ? `https://wa.me/${SHOP.whatsapp}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+    window.open(url, "_blank", "noopener");
+});
+
+$("orderCopy").addEventListener("click", async function () {
+    const url = orderLink || designUrl();
+    try {
+        await navigator.clipboard.writeText(url);
+        this.textContent = "¡Link copiado!";
+        setTimeout(() => { this.textContent = "Copiar link del diseño"; }, 2000);
+    } catch (error) {
+        prompt("Copiá este link:", url);
+    }
+});
 
 
 /* =========================

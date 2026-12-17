@@ -871,3 +871,218 @@ input[type="range"] {
     margin-top: 8px;
     padding: 10px 15px;
 }
+
+
+/* =========================
+   PANEL DERECHO MÁS COMPACTO
+========================= */
+
+.controls-right .control-section {
+    margin-bottom: 20px;
+}
+
+.controls-right .control-section h2 {
+    margin-bottom: 10px;
+}
+
+.controls-right label {
+    margin-bottom: 6px;
+}
+
+.controls-right .spaced-label {
+    margin-top: 12px;
+}
+
+.controls-right input[type="text"],
+.controls-right .custom-select {
+    padding: 10px 12px;
+}
+
+.controls-right .search-button {
+    margin-top: 8px;
+    padding: 10px 15px;
+}
+
+.controls-right .shape-option {
+    height: 44px;
+    gap: 2px;
+}
+
+.controls-right .color-grid {
+    margin-top: 12px;
+    gap: 10px 18px;
+}
+
+.controls-right .checkbox {
+    margin-top: 12px;
+}
+
+.controls-right .first-checkbox {
+    margin-top: 0;
+}
+
+.controls-right .drag-help {
+    margin: 8px 0;
+}
+
+.controls-right .marker-color {
+    margin-top: 10px;
+}
+
+.controls-right .spaced-button {
+    margin-top: 10px;
+}
+
+.controls-right .reset-position-button {
+    padding: 8px 12px;
+}
+
+.tab-panels {
+    padding-top: 18px;
+}
+
+
+/* =========================
+   FASE 3 · MARCA DE AGUA Y PEDIDOS
+========================= */
+
+/* Marca de agua sobre la vista previa (no sale en el archivo de Maparte) */
+.watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    background-repeat: repeat;
+}
+
+body.admin .watermark {
+    display: none;
+}
+
+.admin-link {
+    display: block;
+    margin: 30px auto 0;
+    padding: 4px 8px;
+    background: transparent;
+    color: #bbbbbb;
+    font-size: 11px;
+}
+
+.admin-link:hover {
+    color: var(--rosa);
+}
+
+body.admin .admin-link {
+    color: var(--rosa);
+}
+
+/* Ventana de pedido */
+.order-dialog {
+    width: min(420px, calc(100vw - 32px));
+    max-height: calc(100vh - 40px);
+    border: none;
+    border-radius: 14px;
+    padding: 26px 26px 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+    font-family: "Poppins", sans-serif;
+    color: #333333;
+}
+
+.order-dialog::backdrop {
+    background: rgba(30, 30, 40, .45);
+}
+
+.order-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 800;
+    font-style: italic;
+}
+
+.order-summary {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    background: var(--rosa-claro);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.order-summary b {
+    font-weight: 600;
+}
+
+.order-label {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #555555;
+}
+
+.radio-row {
+    display: flex;
+    gap: 18px;
+}
+
+.radio-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.radio-row input {
+    accent-color: var(--rosa);
+    margin: 0;
+}
+
+.order-dialog input[type="text"] {
+    padding: 10px 12px;
+}
+
+.whatsapp-button {
+    margin-top: 4px;
+    background: #25D366;
+}
+
+.whatsapp-button:hover:not(:disabled) {
+    background: #1EBE5A;
+}
+
+.store-link {
+    display: block;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--rosa);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.store-link:hover {
+    background: var(--rosa-oscuro);
+}
+
+.order-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+}
+
+.text-button {
+    padding: 6px 4px;
+    background: transparent;
+    color: #888888;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.text-button:hover {
+    color: var(--rosa);
+}

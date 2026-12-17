@@ -180,6 +180,8 @@
 
             </section>
 
+            <button type="button" id="adminLink" class="admin-link">Acceso Maparte</button>
+
         </aside>
 
 
@@ -202,6 +204,8 @@
                 <canvas id="sky" hidden></canvas>
 
                 <canvas id="photoLayer" hidden></canvas>
+
+                <div class="watermark" id="watermark" aria-hidden="true"></div>
 
                 <div class="poster-info" id="posterInfo">
 
@@ -412,9 +416,9 @@
                         </button>
 
                         <p class="drag-help">
-                            Arrastrá la foto en la lámina para encuadrarla. La foto queda
-                            solo en tu navegador: no se guarda en el link del diseño.
-                        </p>
+                            Arrastrá la foto en la lámina para encuadrarla. Cuando hagas
+                        el pedido, mandá la misma foto por WhatsApp.
+                    </p>
 
                     </div>
 
@@ -571,7 +575,12 @@
 
             <section class="control-section">
 
-                <button type="button" id="generateButton" class="generate-button">
+                <button type="button" id="orderButton" class="generate-button">
+                    PEDIR ESTA LÁMINA
+                </button>
+
+                <!-- Solo con el acceso Maparte: descarga sin marca de agua -->
+                <button type="button" id="generateButton" class="generate-button" hidden>
                     GENERAR LÁMINA
                 </button>
 
@@ -587,6 +596,50 @@
 
 
     </main>
+
+
+    <!-- =========================
+         VENTANA DE PEDIDO
+    ========================== -->
+
+    <dialog id="orderDialog" class="order-dialog">
+
+        <form method="dialog">
+
+            <h2>Tu lámina</h2>
+
+            <ul id="orderSummary" class="order-summary"></ul>
+
+            <p class="order-label">¿Cómo la querés?</p>
+
+            <div class="radio-row">
+                <label><input type="radio" name="orderType" value="Archivo digital" checked> Archivo digital</label>
+                <label><input type="radio" name="orderType" value="Impresa"> Impresa</label>
+            </div>
+
+            <label for="orderName" class="spaced-label">Tu nombre</label>
+            <input type="text" id="orderName" placeholder="Para saber quién pide">
+
+            <p class="drag-help" id="orderHelp">
+                Se abre WhatsApp con tu diseño listo para enviar.
+            </p>
+
+            <button type="button" id="orderWhatsApp" class="generate-button whatsapp-button">
+                ENVIAR PEDIDO POR WHATSAPP
+            </button>
+
+            <a id="orderStoreLink" class="store-link" target="_blank" rel="noopener" hidden>
+                Ir a pagar a la tienda →
+            </a>
+
+            <div class="order-actions">
+                <button type="button" id="orderCopy" class="text-button">Copiar link del diseño</button>
+                <button value="cancel" class="text-button">Volver a editar</button>
+            </div>
+
+        </form>
+
+    </dialog>
 
 
     <!-- Recortes para las formas compartidas (coordenadas de 0 a 1).
