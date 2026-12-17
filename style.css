@@ -1086,3 +1086,96 @@ body.admin .admin-link {
 .text-button:hover {
     color: var(--rosa);
 }
+
+
+
+/* =========================
+   BIENVENIDA
+========================= */
+
+.help-link {
+    margin-left: auto;
+    padding: 6px 10px;
+    background: transparent;
+    color: #888888;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.help-link:hover {
+    color: var(--rosa);
+}
+
+.welcome-dialog {
+    width: min(460px, calc(100vw - 32px));
+    text-align: center;
+    padding: 28px 30px 24px;
+}
+
+.welcome-logo {
+    width: 150px;
+    height: auto;
+    margin: 0 auto 14px;
+    display: block;
+}
+
+.welcome-dialog h2 {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.welcome-text {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #666666;
+}
+
+.welcome-steps {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    background: var(--rosa-claro);
+    border-radius: 12px;
+    text-align: left;
+}
+
+.welcome-steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 6px 0;
+}
+
+.welcome-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.welcome-steps b {
+    font-weight: 700;
+}
+
+.welcome-tip {
+    margin: 0 0 18px;
+    font-size: 12px;
+    color: #888888;
+}
+
+@media (max-width: 700px) {
+    .help-link {
+        font-size: 12px;
+    }
+}
+
+.order-dialog .generate-button:focus {
+    outline: none;
+}
+
+.order-dialog .generate-button:focus-visible {
+    outline: 2px solid var(--rosa-oscuro);
+    outline-offset: 2px;
+}

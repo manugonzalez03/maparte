@@ -44,6 +44,8 @@
             Generador de láminas cartográficas
         </div>
 
+        <button type="button" id="helpLink" class="help-link">¿Cómo funciona?</button>
+
     </header>
 
 
@@ -596,6 +598,50 @@
 
 
     </main>
+
+
+    <!-- =========================
+         BIENVENIDA (la primera vez que alguien entra)
+    ========================== -->
+
+    <dialog id="welcomeDialog" class="order-dialog welcome-dialog">
+
+        <form method="dialog">
+
+            <img src="maparte.png" alt="MAPARTE" class="welcome-logo">
+
+            <h2>¡Bienvenidos a Maparte!</h2>
+
+            <p class="welcome-text">
+                Un lugar para convertir en lámina esos lugares y momentos que no
+                querés olvidar: la ciudad donde se conocieron, el cielo de la noche
+                en que nació tu bebé, el rincón donde empezó una historia.
+            </p>
+
+            <ol class="welcome-steps">
+                <li>
+                    <span class="welcome-icon">🗺️</span>
+                    <span><b>Elegí</b> el mapa de un lugar o el cielo de un momento.</span>
+                </li>
+                <li>
+                    <span class="welcome-icon">🎨</span>
+                    <span><b>Personalizalo</b> con colores, forma, textos y hasta una foto.</span>
+                </li>
+                <li>
+                    <span class="welcome-icon">💌</span>
+                    <span><b>Pedí tu lámina</b> digital o impresa, y te la preparamos con dedicación.</span>
+                </li>
+            </ol>
+
+            <p class="welcome-tip">
+                ¿Buscás un regalo? Probá las <b>ocasiones</b>: arman el diseño de un toque.
+            </p>
+
+            <button value="close" class="generate-button">EMPEZAR A DISEÑAR</button>
+
+        </form>
+
+    </dialog>
 
 
     <!-- =========================

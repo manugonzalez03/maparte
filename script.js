@@ -2083,6 +2083,29 @@ $("orderCopy").addEventListener("click", async function () {
 
 
 /* =========================
+   BIENVENIDA
+   Se muestra la primera vez que alguien entra (no al abrir el
+   link de un diseño ni con el acceso Maparte).
+========================= */
+
+const WELCOME_KEY = "maparte-bienvenida";
+const welcomeDialog = $("welcomeDialog");
+
+$("helpLink").addEventListener("click", () => welcomeDialog.showModal());
+
+(function showWelcomeOnce() {
+    const openingDesign = /^#[dz]=/.test(location.hash);
+    if (openingDesign || document.body.classList.contains("admin")) return;
+    let seen = false;
+    try {
+        seen = localStorage.getItem(WELCOME_KEY) === "1";
+        localStorage.setItem(WELCOME_KEY, "1");
+    } catch (error) { /* sin memoria: se muestra igual */ }
+    if (!seen) welcomeDialog.showModal();
+})();
+
+
+/* =========================
    INICIO
 ========================= */
 
