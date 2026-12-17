@@ -372,12 +372,19 @@ input[type="range"] {
 
 .two-columns {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
 }
 
-.two-columns input {
-    padding: 12px 8px;
+.two-columns > div {
+    min-width: 0;
+}
+
+.two-columns input,
+.controls-left .two-columns input {
+    min-width: 0;
+    padding: 10px 6px;
+    font-size: 13px;
 }
 
 .marker-color {
@@ -823,4 +830,49 @@ input[type="range"] {
     .preview {
         padding: 20px;
     }
+}
+
+
+/* =========================
+   PANEL IZQUIERDO MÁS COMPACTO
+========================= */
+
+.controls-left .control-section,
+.controls-left .mode-section {
+    margin-bottom: 20px;
+}
+
+.controls-left .control-section h2,
+.controls-left .mode-section h2 {
+    margin-bottom: 10px;
+}
+
+.controls-left .mode-option {
+    min-height: 78px;
+    padding: 8px 6px;
+    gap: 3px;
+}
+
+.controls-left .mode-icon {
+    font-size: 20px;
+}
+
+.controls-left .drag-help {
+    margin: 6px 0 0;
+}
+
+.controls-left label {
+    margin-bottom: 6px;
+}
+
+.controls-left input[type="text"],
+.controls-left input[type="date"],
+.controls-left input[type="time"],
+.controls-left .custom-select {
+    padding: 10px 12px;
+}
+
+.controls-left .search-button {
+    margin-top: 8px;
+    padding: 10px 15px;
 }

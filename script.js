@@ -1285,7 +1285,7 @@ qrEnabled.addEventListener("change", function () {
 function updateTimeZone() {
     state.timeZone = Sky.timeZoneFor(state.place.lat, state.place.lng);
     timeZoneHelp.textContent = state.timeZone
-        ? `Hora local de ${state.place.name} (zona ${state.timeZone.replace(/_/g, " ")}).`
+        ? `Hora local de ${state.place.name}.`
         : "Hora local del lugar elegido.";
 }
 
