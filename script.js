@@ -23,10 +23,9 @@ const TILES_URL = "https://tiles.openfreemap.org/planet";
 
 // Tamaños de lámina en milímetros (vertical: ancho × alto)
 const POSTER_SIZES = {
-    "a4":    { w: 210, h: 297, label: "A4" },
-    "a3":    { w: 297, h: 420, label: "A3" },
-    "30x40": { w: 300, h: 400, label: "30x40" },
-    "50x70": { w: 500, h: 700, label: "50x70" }
+    "a5": { w: 148, h: 210, label: "A5" },
+    "a4": { w: 210, h: 297, label: "A4" },
+    "a3": { w: 297, h: 420, label: "A3" }
 };
 
 // Resolución de impresión. Si el navegador no puede con 300 dpi
@@ -163,7 +162,6 @@ const posterOrientation = $("posterOrientation");
 const exportFormat = $("exportFormat");
 const generateButton = $("generateButton");
 const exportStatus = $("exportStatus");
-const copyLinkButton = $("copyLinkButton");
 
 const preview = $("preview");
 const poster = $("poster");
@@ -270,7 +268,7 @@ function setStatus(message, isError = false) {
 }
 
 function getPosterMm() {
-    const size = POSTER_SIZES[posterSizeSelect.value];
+    const size = POSTER_SIZES[posterSizeSelect.value] || POSTER_SIZES.a4;
     if (posterOrientation.value === "horizontal") {
         return { w: size.h, h: size.w, label: size.label };
     }
@@ -1522,7 +1520,6 @@ function applyPreset(name) {
     state.subtitleCustom = false;
     refreshAutoSubtitle();
 
-    document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b.dataset.preset === name));
     showTab(preset.photo ? "forma" : "texto");
 
     state.textPos = defaultTextPositions();
@@ -1541,8 +1538,8 @@ function applyPreset(name) {
         : "Plantilla lista: cambiá el título a tu gusto.");
 }
 
-document.querySelectorAll("[data-preset]").forEach(function (button) {
-    button.addEventListener("click", () => applyPreset(button.dataset.preset));
+$("occasion").addEventListener("change", function () {
+    applyPreset(this.value);
 });
 
 
@@ -1629,7 +1626,7 @@ function applyDesign(d) {
     }
     setIf(fontSelect, d.font);
     checkIf(showCoordinates, d.showCoords);
-    setIf(posterSizeSelect, d.size);
+    if (POSTER_SIZES[d.size]) posterSizeSelect.value = d.size;
     setIf(posterOrientation, d.orientation);
     setIf(exportFormat, d.format);
     setIf(starDate, d.starDate);
@@ -1672,16 +1669,7 @@ document.querySelectorAll(".controls").forEach(function (panel) {
     panel.addEventListener("change", scheduleSave);
 });
 
-copyLinkButton.addEventListener("click", async function () {
-    clearTimeout(saveTimer);
-    history.replaceState(null, "", "#d=" + encodeDesign(collectDesign()));
-    try {
-        await navigator.clipboard.writeText(location.href);
-        setStatus("Link copiado. Pegalo donde quieras para volver a este diseño.");
-    } catch (error) {
-        prompt("Copiá este link:", location.href);
-    }
-});
+
 
 
 /* =========================
@@ -1959,7 +1947,7 @@ async function exportPoster() {
         }
 
         const { width, height } = result.canvas;
-        setStatus(`Listo: ${width} × ${height} px a ${result.dpi} dpi (${result.mm.w / 10} × ${result.mm.h / 10} cm).`);
+        setStatus(`Listo: ${width} × ${height} px a ${result.dpi} dpi (${(result.mm.w / 10).toLocaleString("es-AR")} × ${(result.mm.h / 10).toLocaleString("es-AR")} cm).`);
 
     } catch (error) {
         console.error(error);

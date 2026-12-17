@@ -109,19 +109,20 @@
 
                 <h2>Ocasión</h2>
 
-                <p class="drag-help top-help">
-                    Elegí una plantilla para empezar y después cambiá nombres, fecha y foto.
-                </p>
+                <select id="occasion" class="custom-select">
+                    <option value="">Elegí una ocasión (opcional)</option>
+                    <option value="nacimiento">👶 Nacimiento</option>
+                    <option value="sanvalentin">💘 San Valentín</option>
+                    <option value="madre">🌷 Día de la Madre</option>
+                    <option value="padre">🧭 Día del Padre</option>
+                    <option value="aniversario">💍 Aniversario</option>
+                    <option value="amistad">🤝 Amistad</option>
+                    <option value="navidad">🎄 Navidad</option>
+                </select>
 
-                <div class="preset-options">
-                    <button type="button" class="preset-option" data-preset="nacimiento">👶 Nacimiento</button>
-                    <button type="button" class="preset-option" data-preset="sanvalentin">💘 San Valentín</button>
-                    <button type="button" class="preset-option" data-preset="madre">🌷 Día de la Madre</button>
-                    <button type="button" class="preset-option" data-preset="padre">🧭 Día del Padre</button>
-                    <button type="button" class="preset-option" data-preset="aniversario">💍 Aniversario</button>
-                    <button type="button" class="preset-option" data-preset="amistad">🤝 Amistad</button>
-                    <button type="button" class="preset-option" data-preset="navidad">🎄 Navidad</button>
-                </div>
+                <p class="drag-help">
+                    Arma el diseño de un toque. Después cambiá nombres, fecha y foto.
+                </p>
 
             </section>
 
@@ -577,11 +578,10 @@
                     <label for="posterSize">Tamaño</label>
 
                     <select id="posterSize" class="custom-select">
-                        <option value="a4">A4 · 21 × 29,7 cm</option>
-                        <option value="a3">A3 · 29,7 × 42 cm</option>
-                        <option value="30x40" selected>30 × 40 cm</option>
-                        <option value="50x70">50 × 70 cm</option>
-                    </select>
+                    <option value="a5">A5 · 14,8 × 21 cm (portarretrato)</option>
+                    <option value="a4" selected>A4 · 21 × 29,7 cm</option>
+                    <option value="a3">A3 · 29,7 × 42 cm</option>
+                </select>
 
                     <label for="posterOrientation" class="spaced-label">Orientación</label>
 
@@ -617,10 +617,7 @@
 
                 <p id="exportStatus" class="export-status" aria-live="polite"></p>
 
-                <button type="button" id="copyLinkButton" class="link-button"
-                    title="El link guarda todo el diseño: sirve para retomarlo o para compartirlo.">
-                    🔗 Copiar link de este diseño
-                </button>
+
 
             </section>
 

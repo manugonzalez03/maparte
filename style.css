@@ -174,20 +174,7 @@ body {
     display: none;
 }
 
-.link-button {
-    display: block;
-    margin: 8px auto 0;
-    padding: 4px 8px;
-    background: transparent;
-    color: #888888;
-    font-size: 12px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
 
-.link-button:hover {
-    color: var(--rosa);
-}
 
 .controls h1 {
     margin: 0 0 10px;
@@ -350,28 +337,8 @@ input[type="color"]::-moz-color-swatch {
     gap: 6px;
 }
 
-/* Plantillas por ocasión */
-.preset-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
 
-.preset-option {
-    padding: 7px 10px;
-    border: 1px solid var(--gris-borde);
-    border-radius: 20px;
-    background: #ffffff;
-    color: #555555;
-    font-size: 11px;
-}
 
-.preset-option:hover,
-.preset-option.active {
-    border-color: var(--rosa);
-    background: var(--rosa-claro);
-    color: var(--rosa);
-}
 
 .top-help {
     margin-top: -6px;
