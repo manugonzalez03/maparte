@@ -2119,9 +2119,13 @@ $("helpLink").addEventListener("click", () => welcomeDialog.showModal());
 (function init() {
     let startMode = "geo";
 
+    // Link directo a un modo: ?modo=estelar abre el mapa estelar, ?modo=ciudad el geográfico
+    const modeParam = new URLSearchParams(location.search).get("modo");
+
     if (savedDesign) {
         startMode = applyDesign(savedDesign);
     } else {
+        if (modeParam === "estelar") startMode = "star";
         titleInput.value = state.place.name.toUpperCase();
         subtitleInput.value = state.place.region;
     }
