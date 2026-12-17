@@ -809,6 +809,30 @@ function regionFrom(place) {
     return parts.join(", ");
 }
 
+// Cambia el lugar de la lámina (búsqueda o lugar destacado)
+function setPlace(place, zoom) {
+    const previousName = state.place.name;
+    state.place = place;
+    state.marker.lat = place.lat;
+    state.marker.lng = place.lng;
+    updateTimeZone();
+
+    state.focus = { lng: place.lng, lat: place.lat };
+    centerMapOn([place.lng, place.lat], zoom);
+
+    // El título cambia solo si era el nombre del lugar anterior (no pisa "ANA & JUAN")
+    const currentTitle = titleInput.value.trim().toUpperCase();
+    if (!currentTitle || currentTitle === (previousName || "").toUpperCase()) {
+        titleInput.value = place.name.toUpperCase();
+        updateTitle();
+    }
+    refreshAutoSubtitle();
+    updateCoordinatesText();
+    resetTextPositions();
+    requestSkyDraw();
+    scheduleSave();
+}
+
 searchButton.addEventListener("click", async function () {
     const query = cityInput.value.trim();
     if (!query || searchButton.disabled) return;
@@ -824,26 +848,12 @@ searchButton.addEventListener("click", async function () {
             return;
         }
 
-        state.place = {
+        setPlace({
             lat: parseFloat(place.lat),
             lng: parseFloat(place.lon),
             name: place.name || query,
             region: regionFrom(place)
-        };
-        state.marker.lat = state.place.lat;
-        state.marker.lng = state.place.lng;
-        updateTimeZone();
-
-        state.focus = { lng: state.place.lng, lat: state.place.lat };
-        centerMapOn([state.place.lng, state.place.lat], 13);
-
-        titleInput.value = state.place.name.toUpperCase();
-        updateTitle();
-        refreshAutoSubtitle();
-        updateCoordinatesText();
-        resetTextPositions();
-        requestSkyDraw();
-        scheduleSave();
+        }, 13);
 
     } catch (error) {
         console.error(error);
