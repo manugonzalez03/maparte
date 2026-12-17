@@ -714,11 +714,6 @@ input[type="range"] {
     cursor: grabbing !important;
 }
 
-#qrPreview {
-    position: absolute;
-    transform: translate(-50%, -50%);
-}
-
 /* El control de atribución interactivo se achica: en la lámina ya va el crédito impreso */
 #map .maplibregl-ctrl-attrib {
     font-size: 9px;

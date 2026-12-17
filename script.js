@@ -65,9 +65,7 @@ const LAYOUT = {
     creditSize: 0.0125,    // tamaño del crédito de OpenStreetMap (× B)
     creditRight: 0.03,     // distancia del crédito al borde derecho (× B)
     creditBottom: 0.025,   // distancia del crédito al borde inferior (× B)
-    markerSize: 0.05,      // alto del marcador (× B)
-    qrSize: 0.1,           // lado del código QR (× B)
-    qrCaptionSize: 0.0115  // texto debajo del QR (× B)
+    markerSize: 0.05       // alto del marcador (× B)
 };
 
 // Estilo de cada texto de la lámina (tamaños × B)
@@ -84,8 +82,7 @@ const DEFAULT_TEXT_LAYOUT = {
     title:    { x: 0.5, top: 0.085 },
     subtitle: { x: 0.5, top: 0.145 },
     extra:    { x: 0.5, bottom: 0.135 },
-    coords:   { x: 0.5, bottom: 0.09 },
-    qr:       { right: 0.12, bottom: 0.13 }
+    coords:   { x: 0.5, bottom: 0.09 }
 };
 
 const CREDIT_TEXT = "© OpenStreetMap contributors · © OpenMapTiles";
@@ -186,12 +183,6 @@ const photoButton = $("photoButton");
 const photoZoom = $("photoZoom");
 const photoSwap = $("photoSwap");
 
-const qrEnabled = $("qrEnabled");
-const qrControls = $("qrControls");
-const qrUrl = $("qrUrl");
-const qrCaption = $("qrCaption");
-const qrPreview = $("qrPreview");
-
 const geographicMode = $("geographicMode");
 const starMode = $("starMode");
 
@@ -219,7 +210,6 @@ const state = {
     subtitleCustom: false,               // true si la persona escribió su propio subtítulo
     // Foto compartida: side = lado de la foto; ox/oy = encuadre (-1 a 1)
     photo: { enabled: false, side: "right", zoom: 1, ox: 0, oy: 0, img: null },
-    qr: { enabled: false },
     focus: null,                         // lugar en el centro de la parte del mapa
     exporting: false
 };
@@ -692,7 +682,6 @@ function applyColors() {
     } catch (error) { /* se reintenta al cargar */ }
 
     requestSkyDraw();
-    drawQRPreview();
 }
 
 function applyRoadWidth() {
@@ -850,7 +839,6 @@ function updateCoordinatesVisibility() {
 function applyFont() {
     poster.style.setProperty("--font", `"${currentFont()}"`);
     requestSkyDraw();
-    drawQRPreview();
 }
 
 function updateExtra() {
@@ -882,10 +870,6 @@ function placeTexts() {
     for (const key in textElements) {
         textElements[key].style.left = state.textPos[key].x * W + "px";
         textElements[key].style.top = state.textPos[key].y * H + "px";
-    }
-    if (state.textPos.qr) {
-        qrPreview.style.left = state.textPos.qr.x * W + "px";
-        qrPreview.style.top = state.textPos.qr.y * H + "px";
     }
 }
 
@@ -946,7 +930,6 @@ function makeDraggable(element, key) {
 for (const key in textElements) {
     makeDraggable(textElements[key], key);
 }
-makeDraggable(qrPreview, "qr");
 resetTextPosition.addEventListener("click", resetTextPositions);
 
 
@@ -1172,113 +1155,6 @@ photoSwap.addEventListener("click", function () {
 
 
 /* =========================
-   CÓDIGO QR
-========================= */
-
-function normalizeUrl(text) {
-    const value = (text || "").trim();
-    if (!value) return "";
-    return /^[a-z]+:\/\//i.test(value) ? value : "https://" + value;
-}
-
-function qrMatrix(text) {
-    const qr = qrcode(0, "M");   // 0 = tamaño automático · M = buena corrección de errores
-    qr.addData(text);
-    qr.make();
-    return qr;
-}
-
-function isDarkColor(hex) {
-    const n = parseInt(hex.slice(1), 16);
-    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5;
-}
-
-// Medidas del bloque QR + texto (en px de la lámina)
-function qrBlockSize(ctx, B, family) {
-    const size = B * LAYOUT.qrSize;
-    const caption = qrCaption.value.trim();
-    const captionSize = B * LAYOUT.qrCaptionSize;
-    let width = size;
-    if (caption) {
-        ctx.font = `400 ${captionSize}px "${family}", sans-serif`;
-        width = Math.max(size, ctx.measureText(caption).width + captionSize);
-    }
-    const height = size + (caption ? captionSize * 2.4 : 0);
-    return { size, caption, captionSize, width, height };
-}
-
-// Dibuja el QR centrado en (cx, cy). Sobre fondos oscuros va en una placa clara
-// para que las cámaras lo lean bien.
-function drawQR(ctx, cx, cy, B, colors, family, placeholder) {
-    const block = qrBlockSize(ctx, B, family);
-    const url = normalizeUrl(qrUrl.value) || "https://maparte.example";
-    const qr = qrMatrix(url);
-    const count = qr.getModuleCount();
-
-    const top = cy - block.height / 2;
-    const left = cx - block.size / 2;
-    const darkBg = isDarkColor(colors.background);
-    const quiet = block.size * 0.06;
-    const cell = (block.size - quiet * 2) / count;
-
-    ctx.save();
-    if (placeholder) ctx.globalAlpha = 0.35;
-
-    if (darkBg) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(left, top, block.size, block.size);
-    }
-    ctx.fillStyle = darkBg ? "#111111" : colors.text;
-    for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-                // un poquito más grande para que no queden líneas finas entre módulos
-                ctx.fillRect(left + quiet + c * cell, top + quiet + r * cell, cell + 0.5, cell + 0.5);
-            }
-        }
-    }
-
-    if (block.caption) {
-        ctx.fillStyle = colors.coords;
-        ctx.font = `400 ${block.captionSize}px "${family}", sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(block.caption, cx, top + block.size + block.captionSize * 1.3);
-    }
-    ctx.restore();
-}
-
-function drawQRPreview() {
-    const visible = state.qr.enabled;
-    qrPreview.hidden = !visible;
-    if (!visible) return;
-
-    const B = Math.min(poster.clientWidth, poster.clientHeight);
-    const ratio = window.devicePixelRatio || 1;
-    const ctx = qrPreview.getContext("2d");
-    const block = qrBlockSize(ctx, B, currentFont());
-
-    qrPreview.style.width = block.width + "px";
-    qrPreview.style.height = block.height + "px";
-    qrPreview.width = Math.round(block.width * ratio);
-    qrPreview.height = Math.round(block.height * ratio);
-
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, block.width, block.height);
-    drawQR(ctx, block.width / 2, block.height / 2, B, getColors(), currentFont(), !qrUrl.value.trim());
-}
-
-qrEnabled.addEventListener("change", function () {
-    state.qr.enabled = qrEnabled.checked;
-    qrControls.hidden = !qrEnabled.checked;
-    drawQRPreview();
-});
-
-[qrUrl, qrCaption].forEach((input) => input.addEventListener("input", drawQRPreview));
-
-
-/* =========================
    MAPA ESTELAR
 ========================= */
 
@@ -1389,7 +1265,6 @@ function layoutPoster() {
     updateMarkerPreview();
     requestSkyDraw();
     drawPhotoPreview();
-    drawQRPreview();
 }
 
 new ResizeObserver(layoutPoster).observe(preview);
@@ -1575,7 +1450,6 @@ function collectDesign() {
         subtitle: subtitleInput.value,
         subtitleCustom: state.subtitleCustom,
         extra: extraInput.value,
-        qr: { enabled: state.qr.enabled, url: qrUrl.value, caption: qrCaption.value },
         photo: { enabled: state.photo.enabled, side: state.photo.side, zoom: state.photo.zoom, ox: state.photo.ox, oy: state.photo.oy },
         font: currentFont(),
         showCoords: showCoordinates.checked,
@@ -1611,13 +1485,6 @@ function applyDesign(d) {
     setIf(titleInput, d.title);
     setIf(subtitleInput, d.subtitle);
     setIf(extraInput, d.extra);
-    if (d.qr) {
-        state.qr.enabled = !!d.qr.enabled;
-        qrEnabled.checked = state.qr.enabled;
-        qrControls.hidden = !state.qr.enabled;
-        setIf(qrUrl, d.qr.url);
-        setIf(qrCaption, d.qr.caption);
-    }
     if (d.photo) {
         Object.assign(state.photo, d.photo, { img: null });
         photoEnabled.checked = !!d.photo.enabled;
@@ -1854,11 +1721,6 @@ async function buildPosterCanvas(dpi) {
         drawSpacedText(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing);
     }
 
-    // QR
-    if (state.qr.enabled) {
-        drawQR(ctx, state.textPos.qr.x * W, state.textPos.qr.y * H, B, colors, family, false);
-    }
-
     // 4. Crédito obligatorio de OpenStreetMap (solo mapa geográfico)
     if (state.mode === "geo") {
         ctx.globalAlpha = 0.8;
@@ -1891,11 +1753,6 @@ function downloadBlob(blob, filename) {
 
 async function exportPoster() {
     if (state.exporting) return;
-
-    if (state.qr.enabled && !qrUrl.value.trim()) {
-        setStatus('Pegá el link para el código QR, o desactivá "Agregar un código QR".', true);
-        return;
-    }
 
     if (state.photo.enabled && !state.photo.img) {
         setStatus('Elegí una foto, o desactivá "Mitad mapa, mitad foto".', true);

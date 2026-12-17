@@ -213,8 +213,6 @@
 
                     <p id="coordinates" class="poster-text">43.2533° S · 65.3094° O</p>
 
-                    <canvas id="qrPreview" class="poster-text" hidden></canvas>
-
                     <p id="credit" class="credit">© OpenStreetMap contributors · © OpenMapTiles</p>
 
                 </div>
@@ -238,7 +236,6 @@
                 <button type="button" class="tab active" data-tab="estilo">Estilo</button>
                 <button type="button" class="tab" data-tab="forma">Forma</button>
                 <button type="button" class="tab" data-tab="texto">Texto</button>
-                <button type="button" class="tab" data-tab="extras">Extras</button>
                 <button type="button" class="tab" data-tab="tamano">Tamaño</button>
             </nav>
 
@@ -423,6 +420,49 @@
 
                 </section>
 
+                <!-- =========================
+                     MARCADOR (mapa geográfico)
+                ========================== -->
+
+                <section class="control-section geo-only">
+
+                    <h2>Marcador</h2>
+
+                    <div class="marker-options">
+
+                        <button type="button" class="shape-option active" data-marker="none">
+                            <span class="shape-icon">∅</span>
+                            <span>Ninguno</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-marker="heart">
+                            <span class="shape-icon">♥</span>
+                            <span>Corazón</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-marker="pin">
+                            <span class="shape-icon">📍</span>
+                            <span>Pin</span>
+                        </button>
+
+                        <button type="button" class="shape-option" data-marker="dot">
+                            <span class="shape-icon">●</span>
+                            <span>Punto</span>
+                        </button>
+
+                    </div>
+
+                    <div class="color-control marker-color" id="markerColorRow" hidden>
+                        <label for="markerColor">Color del marcador</label>
+                        <input type="color" id="markerColor" value="#E0457B">
+                    </div>
+
+                    <p class="drag-help" id="markerHelp" hidden>
+                        Arrastrá el marcador hasta el lugar que quieras, o hacé clic en el mapa para llevarlo ahí.
+                    </p>
+
+                </section>
+
                 </div>
 
                 <div class="tab-panel" data-panel="texto" hidden>
@@ -480,86 +520,6 @@
                     <button type="button" id="resetTextPosition" class="reset-position-button">
                         Restablecer posiciones
                     </button>
-
-                </section>
-
-                </div>
-
-                <div class="tab-panel" data-panel="extras" hidden>
-
-                <!-- =========================
-                     MARCADOR (mapa geográfico)
-                ========================== -->
-
-                <section class="control-section geo-only">
-
-                    <h2>Marcador</h2>
-
-                    <div class="marker-options">
-
-                        <button type="button" class="shape-option active" data-marker="none">
-                            <span class="shape-icon">∅</span>
-                            <span>Ninguno</span>
-                        </button>
-
-                        <button type="button" class="shape-option" data-marker="heart">
-                            <span class="shape-icon">♥</span>
-                            <span>Corazón</span>
-                        </button>
-
-                        <button type="button" class="shape-option" data-marker="pin">
-                            <span class="shape-icon">📍</span>
-                            <span>Pin</span>
-                        </button>
-
-                        <button type="button" class="shape-option" data-marker="dot">
-                            <span class="shape-icon">●</span>
-                            <span>Punto</span>
-                        </button>
-
-                    </div>
-
-                    <div class="color-control marker-color" id="markerColorRow" hidden>
-                        <label for="markerColor">Color del marcador</label>
-                        <input type="color" id="markerColor" value="#E0457B">
-                    </div>
-
-                    <p class="drag-help" id="markerHelp" hidden>
-                        Arrastrá el marcador hasta el lugar que quieras, o hacé clic en el mapa para llevarlo ahí.
-                    </p>
-
-                </section>
-
-
-
-                <!-- =========================
-                     CÓDIGO QR
-                ========================== -->
-
-                <section class="control-section">
-
-                    <h2>Código QR</h2>
-
-                    <label class="checkbox first-checkbox">
-                        <input type="checkbox" id="qrEnabled">
-                        <span>Agregar un código QR</span>
-                    </label>
-
-                    <div id="qrControls" hidden>
-
-                        <label for="qrUrl" class="spaced-label">Link</label>
-                        <input type="text" id="qrUrl" inputmode="url"
-                            placeholder="Canción de Spotify, video o álbum de fotos">
-
-                        <label for="qrCaption" class="spaced-label">Texto debajo del código</label>
-                        <input type="text" id="qrCaption" value="Escaneá y escuchá nuestra canción">
-
-                        <p class="drag-help">
-                            Arrastrá el código en la lámina para ubicarlo. Probalo con la
-                            cámara del celular antes de imprimir.
-                        </p>
-
-                    </div>
 
                 </section>
 
@@ -668,7 +628,6 @@
 
     <!-- Mapa estelar: datos y motor propios, incluidos en el proyecto -->
     <script src="vendor/tz-lookup.js"></script>
-    <script src="vendor/qrcode.js"></script>
     <script src="data/sky-data.js"></script>
     <script src="sky.js"></script>
 
