@@ -21,7 +21,7 @@
 const SHOP = {
     // Número de WhatsApp de Maparte: código de país + área + número, sin "+" ni espacios.
     // Ejemplo: "5492804123456". Vacío = WhatsApp deja elegir a quién mandarlo.
-    whatsapp: "",
+    whatsapp: "5492804257629",
 
     // Links a los productos en la tienda online (Tiendanube), uno por tamaño.
     // Vacío = no se muestra el botón "Ir a pagar".
