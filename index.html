@@ -383,6 +383,11 @@
                             <span>Completo</span>
                         </button>
 
+                        <button type="button" class="shape-option photo-toggle" id="photoToggle" aria-pressed="false">
+                            <span class="shape-icon">📷</span>
+                            <span>Con foto</span>
+                        </button>
+
                     </div>
 
                 </section>
@@ -393,14 +398,16 @@
                      FOTO COMPARTIDA
                 ========================== -->
 
-                <section class="control-section">
+                <section class="control-section" id="photoSection" hidden>
 
-                    <h2>Foto</h2>
+                    <h2>Tu foto</h2>
 
-                    <label class="checkbox first-checkbox">
-                        <input type="checkbox" id="photoEnabled">
-                        <span>Mitad mapa, mitad foto</span>
-                    </label>
+                    <p class="drag-help top-help">
+                        Mitad mapa, mitad foto. Elegí arriba la forma: rectangular,
+                        cuadrada, circular, corazón o completa.
+                    </p>
+
+                    <input type="checkbox" id="photoEnabled" hidden>
 
                     <div id="photoControls" hidden>
 

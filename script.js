@@ -138,12 +138,12 @@ const HEART_RATIO = 1.09;
 
 // Plantillas por ocasión: arman el diseño de un toque
 const PRESETS = {
-    nacimiento:  { mode: "star", shape: "circle", photo: true,  font: "Cormorant Garamond", palette: "maparte", title: "SOFÍA",      extra: "El cielo del día que llegaste" },
-    sanvalentin: { mode: "star", shape: "heart",  photo: true,  font: "Playfair Display",   palette: "maparte", title: "ANA & JUAN", extra: "Bajo este cielo empezó todo" },
-    madre:       { mode: "geo",  shape: "heart",  photo: true,  font: "Cormorant Garamond", palette: "maparte", title: "MAMÁ",       extra: "Donde empezó nuestra historia" },
-    padre:       { mode: "geo",  shape: "circle", photo: true,  font: "Montserrat",         palette: "byn",     title: "PAPÁ",       extra: "El lugar donde crecimos juntos" },
-    aniversario: { mode: "geo",  shape: "heart",  photo: true,  font: "Playfair Display",   palette: "maparte", title: "10 AÑOS",    extra: "El lugar donde nos conocimos" },
-    amistad:     { mode: "geo",  shape: "square", photo: true,  font: "Josefin Sans",       palette: "logo",    title: "AMIGAS",     extra: "Donde nos encontramos" },
+    nacimiento:  { mode: "star", shape: "circle", photo: false, font: "Cormorant Garamond", palette: "maparte", title: "SOFÍA",      extra: "El cielo del día que llegaste" },
+    sanvalentin: { mode: "star", shape: "heart",  photo: false, font: "Playfair Display",   palette: "maparte", title: "ANA & JUAN", extra: "Bajo este cielo empezó todo" },
+    madre:       { mode: "geo",  shape: "heart",  photo: false, font: "Cormorant Garamond", palette: "maparte", title: "MAMÁ",       extra: "Donde empezó nuestra historia" },
+    padre:       { mode: "geo",  shape: "circle", photo: false, font: "Montserrat",         palette: "byn",     title: "PAPÁ",       extra: "El lugar donde crecimos juntos" },
+    aniversario: { mode: "geo",  shape: "heart",  photo: false, font: "Playfair Display",   palette: "maparte", title: "10 AÑOS",    extra: "El lugar donde nos conocimos" },
+    amistad:     { mode: "geo",  shape: "square", photo: false, font: "Josefin Sans",       palette: "logo",    title: "AMIGAS",     extra: "Donde nos encontramos" },
     navidad:     { mode: "star", shape: "circle", photo: false, font: "Playfair Display",   palette: "dorado",  title: "NAVIDAD",    extra: "El cielo de la Nochebuena", christmas: true }
 };
 
@@ -1138,11 +1138,20 @@ document.querySelectorAll("[data-marker]").forEach(function (button) {
    CONTROLES DE LA FOTO
 ========================= */
 
+// Muestra u oculta la sección de la foto y marca el botón "Con foto"
+function syncPhotoUi() {
+    const on = !!state.photo.enabled;
+    $("photoSection").hidden = !on;
+    $("photoToggle").classList.toggle("active", on);
+    $("photoToggle").setAttribute("aria-pressed", on ? "true" : "false");
+}
+
 function setPhotoEnabled(on) {
     keepMapFocus(function () {
         state.photo.enabled = on;
         photoEnabled.checked = on;
         photoControls.hidden = !on;
+        syncPhotoUi();
         layoutPoster();
     });
     updateCoordinatesText();
@@ -1150,6 +1159,11 @@ function setPhotoEnabled(on) {
 
 photoEnabled.addEventListener("change", function () {
     setPhotoEnabled(photoEnabled.checked);
+    scheduleSave();
+});
+
+$("photoToggle").addEventListener("click", function () {
+    setPhotoEnabled(!state.photo.enabled);
     scheduleSave();
 });
 
@@ -1472,6 +1486,7 @@ function applyPreset(name) {
     state.photo.enabled = preset.photo;
     photoEnabled.checked = preset.photo;
     photoControls.hidden = !preset.photo;
+    syncPhotoUi();
 
     fontSelect.value = preset.font;
     applyFont();
@@ -1583,6 +1598,7 @@ function applyDesign(d) {
         Object.assign(state.photo, d.photo, { img: null, keepFraming: !!d.photo.enabled });
         photoEnabled.checked = !!d.photo.enabled;
         photoControls.hidden = !d.photo.enabled;
+        syncPhotoUi();
         photoZoom.value = state.photo.zoom || 1;
     }
     setIf(fontSelect, d.font);
