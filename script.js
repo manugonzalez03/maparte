@@ -1163,10 +1163,15 @@ photoInput.addEventListener("change", function () {
     const img = new Image();
     img.onload = function () {
         state.photo.img = img;
-        state.photo.zoom = 1;
-        state.photo.ox = 0;
-        state.photo.oy = 0;
-        photoZoom.value = 1;
+        // Si el diseño vino de un link (un pedido), se respeta el encuadre que eligió la clienta
+        if (state.photo.keepFraming) {
+            state.photo.keepFraming = false;
+        } else {
+            state.photo.zoom = 1;
+            state.photo.ox = 0;
+            state.photo.oy = 0;
+        }
+        photoZoom.value = state.photo.zoom || 1;
         photoButton.textContent = "Cambiar foto";
         setStatus("");
         drawPhotoPreview();
@@ -1575,7 +1580,7 @@ function applyDesign(d) {
     setIf(subtitleInput, d.subtitle);
     setIf(extraInput, d.extra);
     if (d.photo) {
-        Object.assign(state.photo, d.photo, { img: null });
+        Object.assign(state.photo, d.photo, { img: null, keepFraming: !!d.photo.enabled });
         photoEnabled.checked = !!d.photo.enabled;
         photoControls.hidden = !d.photo.enabled;
         photoZoom.value = state.photo.zoom || 1;
@@ -2055,7 +2060,7 @@ orderButton.addEventListener("click", function () {
         .join("");
 
     $("orderHelp").textContent = state.photo.enabled
-        ? "Se abre WhatsApp con tu diseño listo para enviar. Adjuntá la foto en ese mismo chat."
+        ? "Se abre WhatsApp con tu diseño listo para enviar. Después mandá la foto en ese mismo chat, como documento para que no pierda calidad."
         : "Se abre WhatsApp con tu diseño listo para enviar.";
 
     const storeLink = SHOP.storeLinks[posterSizeSelect.value];
@@ -2078,7 +2083,7 @@ $("orderWhatsApp").addEventListener("click", function () {
     if (name) lines.push(`• Nombre: ${name}`);
     lines.push(`• Pedido: ${code}`);
     lines.push("", "Mi diseño:", orderLink || designUrl());
-    if (state.photo.enabled) lines.push("", "Te adjunto la foto en este chat 📷");
+    if (state.photo.enabled) lines.push("", "Te mando la foto en este chat 📷 (como documento, para que no pierda calidad)");
 
     const text = encodeURIComponent(lines.join("\n"));
     const url = SHOP.whatsapp
@@ -2160,4 +2165,10 @@ $("helpLink").addEventListener("click", () => welcomeDialog.showModal());
     state.mode = startMode;
     setMode(startMode, true);
     state.initialized = true;
+
+    // Un pedido con foto: la foto no viaja en el link, llega aparte por WhatsApp
+    if (savedDesign && state.photo.enabled && !state.photo.img) {
+        showTab("forma");
+        setStatus("Este diseño lleva foto: cargá la que te mandaron por WhatsApp con \"Elegir foto\". Se acomoda sola con el mismo encuadre.");
+    }
 })();
