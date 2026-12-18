@@ -67,6 +67,8 @@ const PALETTES = {
     },
     star: {
         maparte: { name: "Maparte",        background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
+        negro:   { name: "Negro",          background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" },
+        blanco:  { name: "Blanco",         background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
         noche:   { name: "Noche profunda", background: "#0F1626", sky: "#0F1626", stars: "#FFFFFF", lines: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
         clasico: { name: "Clásico",        background: "#FFFFFF", sky: "#111827", stars: "#FFFFFF", lines: "#9AA6B8", text: "#1A1A1A", coords: "#777777" },
         logo:    { name: "Verde agua",     background: "#F1F7F6", sky: "#1F5E63", stars: "#FFFFFF", lines: "#F6A9C2", text: "#27AAA8", coords: "#5E9C99" },
