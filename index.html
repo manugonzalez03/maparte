@@ -104,26 +104,18 @@
 
 
             <!-- =========================
-                 PLANTILLAS POR OCASIÓN
+                 ESTILO (paleta)
             ========================== -->
 
             <section class="control-section">
 
-                <h2>Ocasión</h2>
+                <h2>Estilo</h2>
 
-                <select id="occasion" class="custom-select">
-                    <option value="">Elegí una ocasión</option>
-                    <option value="nacimiento">👶 Nacimiento</option>
-                    <option value="sanvalentin">💘 San Valentín</option>
-                    <option value="madre">🌷 Día de la Madre</option>
-                    <option value="padre">🧭 Día del Padre</option>
-                    <option value="aniversario">💍 Aniversario</option>
-                    <option value="amistad">🤝 Amistad</option>
-                    <option value="navidad">🎄 Navidad</option>
-                </select>
+                <!-- Las opciones se cargan desde script.js según el modo -->
+                <select id="palette" class="custom-select" aria-label="Estilo de la lámina"></select>
 
                 <p class="drag-help">
-                    Arma el diseño de un toque. Después cambiá nombres, fecha y foto.
+                    Después podés ajustar cada color en la pestaña Colores.
                 </p>
 
             </section>
@@ -239,7 +231,7 @@
             <h2 class="panel-title">Personalizá tu lámina</h2>
 
             <nav class="tabs" role="tablist">
-                <button type="button" class="tab active" data-tab="estilo">Estilo</button>
+                <button type="button" class="tab active" data-tab="estilo">Colores</button>
                 <button type="button" class="tab" data-tab="forma">Forma</button>
                 <button type="button" class="tab" data-tab="texto">Texto</button>
                 <button type="button" class="tab" data-tab="tamano">Tamaño</button>
@@ -255,12 +247,7 @@
 
                 <section class="control-section">
 
-                    <h2>Estilo y colores</h2>
-
-                    <label for="palette">Paleta</label>
-
-                    <!-- Las opciones se cargan desde script.js según el modo -->
-                    <select id="palette" class="custom-select"></select>
+                    <h2>Colores</h2>
 
                     <div class="color-grid">
 

@@ -59,20 +59,24 @@ const MAX_MAP_CANVAS = 8192;
 // Paletas prearmadas para cada modo
 const PALETTES = {
     geo: {
-        maparte: { name: "Maparte",        background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
-        logo:    { name: "Verde agua",     background: "#FFFFFF", terrain: "#F1F7F6", water: "#F6A9C2", road: "#27AAA8", text: "#27AAA8", coords: "#F48FB1" },
-        arena:   { name: "Arena",          background: "#F4EDE4", terrain: "#EADFD2", water: "#8FB9C9", road: "#7A5C48", text: "#4A3B31", coords: "#9A8778" },
-        byn:     { name: "Blanco y negro", background: "#FFFFFF", terrain: "#FFFFFF", water: "#D6D6D6", road: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
-        noche:   { name: "Noche",          background: "#1F2430", terrain: "#2A3142", water: "#3E5C76", road: "#E8C07D", text: "#F2E9DC", coords: "#B8B0A6" }
+        maparte: { name: "Rosa",       background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
+        logo:    { name: "Verde agua", background: "#FFFFFF", terrain: "#F1F7F6", water: "#F6A9C2", road: "#27AAA8", text: "#27AAA8", coords: "#F48FB1" },
+        arena:   { name: "Arena",      background: "#F4EDE4", terrain: "#EADFD2", water: "#8FB9C9", road: "#7A5C48", text: "#4A3B31", coords: "#9A8778" },
+        byn:     { name: "Blanco",     background: "#FFFFFF", terrain: "#FFFFFF", water: "#D6D6D6", road: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
+        negro:   { name: "Negro",      background: "#111111", terrain: "#111111", water: "#2E2E2E", road: "#F2F2F2", text: "#FFFFFF", coords: "#A0A0A0" },
+        clasico: { name: "Clásico",    background: "#FFFFFF", terrain: "#111827", water: "#2B3A55", road: "#E5E7EB", text: "#1A1A1A", coords: "#777777" },
+        noche:   { name: "Noche",      background: "#0F1626", terrain: "#162033", water: "#2B4060", road: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
+        dorado:  { name: "Dorado",     background: "#14213D", terrain: "#1A2A4A", water: "#2E4A70", road: "#F5D58A", text: "#F5D58A", coords: "#B9975B" }
     },
     star: {
-        maparte: { name: "Azul y rosa",    background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
-        negro:   { name: "Negro",          background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" },
-        blanco:  { name: "Blanco",         background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
-        noche:   { name: "Noche profunda", background: "#0F1626", sky: "#0F1626", stars: "#FFFFFF", lines: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
-        clasico: { name: "Clásico",        background: "#FFFFFF", sky: "#111827", stars: "#FFFFFF", lines: "#9AA6B8", text: "#1A1A1A", coords: "#777777" },
-        logo:    { name: "Verde agua",     background: "#F1F7F6", sky: "#1F5E63", stars: "#FFFFFF", lines: "#F6A9C2", text: "#27AAA8", coords: "#5E9C99" },
-        dorado:  { name: "Dorado",         background: "#14213D", sky: "#14213D", stars: "#F5D58A", lines: "#B9975B", text: "#F5D58A", coords: "#B9975B" }
+        maparte: { name: "Rosa",       background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
+        logo:    { name: "Verde agua", background: "#F1F7F6", sky: "#1F5E63", stars: "#FFFFFF", lines: "#F6A9C2", text: "#27AAA8", coords: "#5E9C99" },
+        arena:   { name: "Arena",      background: "#F4EDE4", sky: "#4A3B31", stars: "#F4EDE4", lines: "#C9B49E", text: "#4A3B31", coords: "#9A8778" },
+        blanco:  { name: "Blanco",     background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
+        negro:   { name: "Negro",      background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" },
+        clasico: { name: "Clásico",    background: "#FFFFFF", sky: "#111827", stars: "#FFFFFF", lines: "#9AA6B8", text: "#1A1A1A", coords: "#777777" },
+        noche:   { name: "Noche",      background: "#0F1626", sky: "#0F1626", stars: "#FFFFFF", lines: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
+        dorado:  { name: "Dorado",     background: "#14213D", sky: "#14213D", stars: "#F5D58A", lines: "#B9975B", text: "#F5D58A", coords: "#B9975B" }
     }
 };
 
@@ -1522,9 +1526,7 @@ function applyPreset(name) {
         : "Plantilla lista: cambiá el título a tu gusto.");
 }
 
-$("occasion").addEventListener("change", function () {
-    applyPreset(this.value);
-});
+
 
 
 /* =========================
@@ -2044,13 +2046,10 @@ async function prepareOrderLink() {
 
 function orderSummaryItems() {
     const mm = getPosterMm();
-    const occasionSelect = $("occasion");
-    const occasion = occasionSelect.value ? occasionSelect.selectedOptions[0].textContent.replace(/^\S+\s/, "") : "";
     const cm = (v) => (v / 10).toLocaleString("es-AR");
     const items = [
         ["Tipo", state.mode === "star" ? "Mapa estelar" : "Mapa de ciudad"]
     ];
-    if (occasion) items.push(["Ocasión", occasion]);
     items.push(["Lugar", state.place.name + (state.place.region ? ` (${state.place.region})` : "")]);
     if (state.mode === "star") items.push(["Momento", formatStarMoment()]);
     if (titleInput.value.trim()) items.push(["Título", titleInput.value.trim().toUpperCase()]);
