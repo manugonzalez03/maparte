@@ -2130,15 +2130,13 @@ const welcomeDialog = $("welcomeDialog");
 
 $("helpLink").addEventListener("click", () => welcomeDialog.showModal());
 
-(function showWelcomeOnce() {
+(function showWelcome() {
+    // Se muestra cada vez que se abre la app, salvo al abrir el link de un diseño o pedido
     const openingDesign = /^#[dz]=/.test(location.hash);
-    if (openingDesign || document.body.classList.contains("admin")) return;
-    let seen = false;
-    try {
-        seen = localStorage.getItem(WELCOME_KEY) === "1";
-        localStorage.setItem(WELCOME_KEY, "1");
-    } catch (error) { /* sin memoria: se muestra igual */ }
-    if (!seen) welcomeDialog.showModal();
+    if (openingDesign) return;
+    let skip = false;
+    try { skip = localStorage.getItem(WELCOME_KEY) === "nunca"; } catch (error) { /* se muestra igual */ }
+    if (!skip) welcomeDialog.showModal();
 })();
 
 
