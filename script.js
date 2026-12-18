@@ -130,9 +130,11 @@ const MARKERS = {
 // Corazón en coordenadas de 0 a 1 (los mismos números que los recortes de index.html).
 // Cada tramo es una curva: [control 1, control 2, punto final]
 const HEART = {
-    left:  [[0.2, 0.74, 0, 0.53, 0, 0.3], [0, 0.12, 0.13, 0.02, 0.28, 0.02], [0.39, 0.02, 0.46, 0.08, 0.5, 0.19]],
-    right: [[0.54, 0.08, 0.61, 0.02, 0.72, 0.02], [0.87, 0.02, 1, 0.12, 1, 0.3], [1, 0.53, 0.8, 0.74, 0.5, 0.96]]
+    left:  [[0.5, 1, 0.4275, 0.9281, 0.4275, 0.9281], [0.17, 0.6736, 0, 0.5057, 0, 0.2997], [0, 0.1319, 0.121, 0, 0.275, 0], [0.362, 0, 0.4455, 0.0441, 0.5, 0.1139]],
+    right: [[0.5545, 0.0441, 0.638, 0, 0.725, 0], [0.879, 0, 1, 0.1319, 1, 0.2997], [1, 0.5057, 0.83, 0.6736, 0.5725, 0.9281], [0.5725, 0.9281, 0.5, 1, 0.5, 1]]
 };
+// Proporción del corazón (ancho / alto), para que no se estire
+const HEART_RATIO = 1.09;
 
 // Plantillas por ocasión: arman el diseño de un toque
 const PRESETS = {
@@ -325,6 +327,12 @@ function computeMapRect(W, H, shape) {
         return { x: (W - side) / 2, y: top + (availH - side) / 2, w: side, h: side };
     }
 
+    if (shape === "heart") {
+        const w = Math.min(availW, availH * HEART_RATIO);
+        const h = w / HEART_RATIO;
+        return { x: (W - w) / 2, y: top + (availH - h) / 2, w: w, h: h };
+    }
+
     return { x: margin, y: top, w: availW, h: availH };
 }
 
@@ -404,10 +412,10 @@ function traceShape(ctx, rect, shape, part) {
 
     if (shape === "heart") {
         if (part === "right") {
-            ctx.moveTo(X(0.5), Y(0.19));
+            ctx.moveTo(X(0.5), Y(0.1139));
             HEART.right.forEach(curve);
         } else {
-            ctx.moveTo(X(0.5), Y(0.96));
+            ctx.moveTo(X(0.5), Y(1));
             HEART.left.forEach(curve);
             if (part === "full") HEART.right.forEach(curve);
         }
