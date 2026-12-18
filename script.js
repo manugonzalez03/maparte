@@ -66,7 +66,7 @@ const PALETTES = {
         noche:   { name: "Noche",          background: "#1F2430", terrain: "#2A3142", water: "#3E5C76", road: "#E8C07D", text: "#F2E9DC", coords: "#B8B0A6" }
     },
     star: {
-        maparte: { name: "Maparte",        background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
+        maparte: { name: "Azul y rosa",    background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
         negro:   { name: "Negro",          background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" },
         blanco:  { name: "Blanco",         background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
         noche:   { name: "Noche profunda", background: "#0F1626", sky: "#0F1626", stars: "#FFFFFF", lines: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
