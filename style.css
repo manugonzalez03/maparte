@@ -1249,3 +1249,91 @@ body.admin .admin-link {
     font-size: 13px;
     color: #888888;
 }
+
+/* Acceso a la guía desde la bienvenida */
+.guide-link {
+    display: block;
+    width: 100%;
+    margin: 4px 0 14px;
+    padding: 10px 12px;
+    background: none;
+    border: 1px dashed var(--rosa);
+    border-radius: 10px;
+    color: #555555;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.guide-link b {
+    color: var(--rosa-oscuro);
+}
+
+.guide-link:hover {
+    background: var(--rosa-claro);
+}
+
+/* Guía paso a paso */
+.guide-dialog {
+    overflow-y: auto;
+}
+
+.guide-steps {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.guide-steps li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.guide-steps em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--rosa-oscuro);
+}
+
+.guide-subtitle {
+    margin: 4px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.guide-faq {
+    border-top: 1px solid #eeeeee;
+    padding: 9px 0;
+    font-size: 13px;
+}
+
+.guide-faq summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.guide-faq p {
+    margin: 6px 0 0;
+    color: #666666;
+    line-height: 1.45;
+}
+
+.guide-dialog .generate-button {
+    margin-top: 14px;
+}
+
+.guide-link:focus,
+.guide-faq summary:focus {
+    outline: none;
+}
+
+.guide-link:focus-visible,
+.guide-faq summary:focus-visible {
+    outline: 2px solid var(--rosa);
+    outline-offset: 2px;
+}

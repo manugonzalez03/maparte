@@ -2315,6 +2315,13 @@ const welcomeDialog = $("welcomeDialog");
 
 $("helpLink").addEventListener("click", () => welcomeDialog.showModal());
 
+const guideDialog = $("guideDialog");
+$("openGuide").addEventListener("click", function () {
+    welcomeDialog.close();
+    guideDialog.showModal();
+    guideDialog.scrollTop = 0;
+});
+
 (function showWelcome() {
     // Se muestra cada vez que se abre la app, salvo al abrir el link de un diseño o pedido
     const openingDesign = /^#[dz]=/.test(location.hash);

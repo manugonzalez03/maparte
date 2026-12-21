@@ -644,9 +644,9 @@
                 </li>
             </ol>
 
-            <p class="welcome-tip">
-                Los mapas cuentan historias. <b>Creá la tuya</b>, para regalar o regalarte.
-            </p>
+            <button type="button" class="guide-link" id="openGuide">
+                📖 ¿Cómo se usa? <b>Mirá la guía paso a paso</b>
+            </button>
 
             <button value="close" class="generate-button">DISEÑÁ LA TUYA</button>
 
@@ -654,6 +654,80 @@
 
     </dialog>
 
+
+
+    <!-- =========================
+         GUÍA DE USO
+    ========================== -->
+
+    <dialog id="guideDialog" class="order-dialog guide-dialog">
+
+        <form method="dialog">
+
+            <h2>Guía paso a paso</h2>
+
+            <ol class="guide-steps">
+                <li>
+                    <span class="welcome-icon">🗺️</span>
+                    <div><b>Elegí qué crear.</b> <em>Mapa geográfico</em>: una ciudad, un barrio o una dirección. <em>Mapa estelar</em>: el cielo de una fecha y hora.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">🎨</span>
+                    <div><b>Elegí el estilo.</b> Blanca, Negra o Personalizada. En Personalizada aparecen los colores para elegir uno por uno.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">📍</span>
+                    <div><b>Buscá el lugar.</b> Escribí y tocá el lugar en la lista que aparece. También podés poner una dirección exacta. En el estelar, elegí además la fecha y la hora.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">✋</span>
+                    <div><b>Encuadrá el mapa.</b> Arrastralo para moverlo y usá + y − (o dos dedos en el celular) para acercar o alejar.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">💗</span>
+                    <div><b>Forma y foto.</b> En la pestaña <em>Forma</em> elegí rectangular, cuadrada, circular, corazón o completa. Con <em>Con foto</em> sumás una foto en la mitad de la lámina: la podés mover, agrandar y cambiar de lado.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">✏️</span>
+                    <div><b>Escribí los textos.</b> En la pestaña <em>Texto</em> cambiás el título, el subtítulo, una frase y la tipografía. Los textos también se pueden arrastrar sobre la lámina.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">📏</span>
+                    <div><b>Elegí el tamaño.</b> A5, A4 o A3, en la pestaña <em>Tamaño</em>.</div>
+                </li>
+                <li>
+                    <span class="welcome-icon">💌</span>
+                    <div><b>Pedí tu lámina.</b> Tocá <em>Pedir esta lámina</em>, elegí digital o impresa y se abre WhatsApp con tu diseño listo para enviar.</div>
+                </li>
+            </ol>
+
+            <h3 class="guide-subtitle">Preguntas frecuentes</h3>
+
+            <details class="guide-faq">
+                <summary>¿Por qué dice "vista previa"?</summary>
+                <p>Es una marca solo para la vista previa. Tu lámina final llega limpia, sin marca.</p>
+            </details>
+
+            <details class="guide-faq">
+                <summary>¿Cómo mando la foto?</summary>
+                <p>Después de enviar el pedido, mandala en ese mismo chat de WhatsApp, mejor como documento para que no pierda calidad. Se acomoda igual que en tu diseño.</p>
+            </details>
+
+            <details class="guide-faq">
+                <summary>¿Se guarda mi diseño?</summary>
+                <p>Sí, queda guardado en el link de la página. Si lo copiás, después podés volver a abrirlo tal cual (la foto se vuelve a cargar aparte).</p>
+            </details>
+
+            <details class="guide-faq">
+                <summary>¿Cómo recibo la lámina?</summary>
+                <p>La digital te llega por WhatsApp, lista para imprimir. La impresa se retira en Trelew.</p>
+            </details>
+
+            <button value="close" class="generate-button">ENTENDIDO</button>
+
+        </form>
+
+    </dialog>
 
     <!-- =========================
          VENTANA DE PEDIDO
