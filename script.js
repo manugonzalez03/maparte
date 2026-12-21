@@ -59,25 +59,19 @@ const MAX_MAP_CANVAS = 8192;
 // Paletas prearmadas para cada modo
 const PALETTES = {
     geo: {
-        maparte: { name: "Rosa",       background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
-        logo:    { name: "Verde agua", background: "#FFFFFF", terrain: "#F1F7F6", water: "#F6A9C2", road: "#27AAA8", text: "#27AAA8", coords: "#F48FB1" },
-        arena:   { name: "Arena",      background: "#F4EDE4", terrain: "#EADFD2", water: "#8FB9C9", road: "#7A5C48", text: "#4A3B31", coords: "#9A8778" },
-        byn:     { name: "Blanco",     background: "#FFFFFF", terrain: "#FFFFFF", water: "#D6D6D6", road: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
-        negro:   { name: "Negro",      background: "#111111", terrain: "#111111", water: "#2E2E2E", road: "#F2F2F2", text: "#FFFFFF", coords: "#A0A0A0" },
-        clasico: { name: "Clásico",    background: "#FFFFFF", terrain: "#111827", water: "#2B3A55", road: "#E5E7EB", text: "#1A1A1A", coords: "#777777" },
-        noche:   { name: "Noche",      background: "#0F1626", terrain: "#162033", water: "#2B4060", road: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
-        dorado:  { name: "Dorado",     background: "#14213D", terrain: "#1A2A4A", water: "#2E4A70", road: "#F5D58A", text: "#F5D58A", coords: "#B9975B" }
+        blanco: { name: "Blanca", background: "#FFFFFF", terrain: "#FFFFFF", water: "#D6D6D6", road: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
+        negro:  { name: "Negra",  background: "#111111", terrain: "#111111", water: "#2E2E2E", road: "#F2F2F2", text: "#FFFFFF", coords: "#A0A0A0" }
     },
     star: {
-        maparte: { name: "Rosa",       background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" },
-        logo:    { name: "Verde agua", background: "#F1F7F6", sky: "#1F5E63", stars: "#FFFFFF", lines: "#F6A9C2", text: "#27AAA8", coords: "#5E9C99" },
-        arena:   { name: "Arena",      background: "#F4EDE4", sky: "#4A3B31", stars: "#F4EDE4", lines: "#C9B49E", text: "#4A3B31", coords: "#9A8778" },
-        blanco:  { name: "Blanco",     background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
-        negro:   { name: "Negro",      background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" },
-        clasico: { name: "Clásico",    background: "#FFFFFF", sky: "#111827", stars: "#FFFFFF", lines: "#9AA6B8", text: "#1A1A1A", coords: "#777777" },
-        noche:   { name: "Noche",      background: "#0F1626", sky: "#0F1626", stars: "#FFFFFF", lines: "#8C9BB5", text: "#F2E9DC", coords: "#B8B0A6" },
-        dorado:  { name: "Dorado",     background: "#14213D", sky: "#14213D", stars: "#F5D58A", lines: "#B9975B", text: "#F5D58A", coords: "#B9975B" }
+        blanco: { name: "Blanca", background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
+        negro:  { name: "Negra",  background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" }
     }
+};
+
+// Punto de partida al elegir "Personalizada" por primera vez (los colores de Maparte)
+const CUSTOM_START = {
+    geo:  { background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
+    star: { background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" }
 };
 
 // Colores que comparten los dos modos (cada modo guarda los suyos)
@@ -142,13 +136,13 @@ const HEART_RATIO = 1.09;
 
 // Plantillas por ocasión: arman el diseño de un toque
 const PRESETS = {
-    nacimiento:  { mode: "star", shape: "circle", photo: false, font: "Cormorant Garamond", palette: "maparte", title: "SOFÍA",      extra: "El cielo del día que llegaste" },
-    sanvalentin: { mode: "star", shape: "heart",  photo: false, font: "Playfair Display",   palette: "maparte", title: "ANA & JUAN", extra: "Bajo este cielo empezó todo" },
-    madre:       { mode: "geo",  shape: "heart",  photo: false, font: "Cormorant Garamond", palette: "maparte", title: "MAMÁ",       extra: "Donde empezó nuestra historia" },
-    padre:       { mode: "geo",  shape: "circle", photo: false, font: "Montserrat",         palette: "byn",     title: "PAPÁ",       extra: "El lugar donde crecimos juntos" },
-    aniversario: { mode: "geo",  shape: "heart",  photo: false, font: "Playfair Display",   palette: "maparte", title: "10 AÑOS",    extra: "El lugar donde nos conocimos" },
-    amistad:     { mode: "geo",  shape: "square", photo: false, font: "Josefin Sans",       palette: "logo",    title: "AMIGAS",     extra: "Donde nos encontramos" },
-    navidad:     { mode: "star", shape: "circle", photo: false, font: "Playfair Display",   palette: "dorado",  title: "NAVIDAD",    extra: "El cielo de la Nochebuena", christmas: true }
+    nacimiento:  { mode: "star", shape: "circle", photo: false, font: "Cormorant Garamond", palette: "blanco", title: "SOFÍA",      extra: "El cielo del día que llegaste" },
+    sanvalentin: { mode: "star", shape: "heart",  photo: false, font: "Playfair Display",   palette: "blanco", title: "ANA & JUAN", extra: "Bajo este cielo empezó todo" },
+    madre:       { mode: "geo",  shape: "heart",  photo: false, font: "Cormorant Garamond", palette: "blanco", title: "MAMÁ",       extra: "Donde empezó nuestra historia" },
+    padre:       { mode: "geo",  shape: "circle", photo: false, font: "Montserrat",         palette: "negro",   title: "PAPÁ",       extra: "El lugar donde crecimos juntos" },
+    aniversario: { mode: "geo",  shape: "heart",  photo: false, font: "Playfair Display",   palette: "blanco", title: "10 AÑOS",    extra: "El lugar donde nos conocimos" },
+    amistad:     { mode: "geo",  shape: "square", photo: false, font: "Josefin Sans",       palette: "blanco",  title: "AMIGAS",     extra: "Donde nos encontramos" },
+    navidad:     { mode: "star", shape: "circle", photo: false, font: "Playfair Display",   palette: "negro",   title: "NAVIDAD",    extra: "El cielo de la Nochebuena", christmas: true }
 };
 
 
@@ -238,7 +232,8 @@ const state = {
     timeZone: null,
     marker: { type: "none", lat: -43.2533, lng: -65.3094 },
     textPos: null,                       // se calcula al iniciar
-    palette: { geo: "maparte", star: "maparte" },
+    palette: { geo: "blanco", star: "blanco" },
+    customColors: { geo: null, star: null },
     sharedColors: { geo: null, star: null },
     subtitleCustom: false,               // true si la persona escribió su propio subtítulo
     // Foto compartida: side = lado de la foto; ox/oy = encuadre (-1 a 1)
@@ -721,8 +716,48 @@ function fillPaletteOptions() {
         paletteSelect.add(new Option(palettes[key].name, key));
     });
     paletteSelect.add(new Option("Personalizada", "custom"));
+    // Diseños viejos con paletas que ya no existen: se mantienen sus colores como "Personalizada"
+    if (state.palette[state.mode] !== "custom" && !palettes[state.palette[state.mode]]) {
+        state.palette[state.mode] = "custom";
+    }
     paletteSelect.value = state.palette[state.mode];
+    syncStyleUi();
 }
+
+// Marca el botón de estilo elegido y muestra los colores solo en "Personalizada"
+function syncStyleUi() {
+    const current = state.palette[state.mode];
+    document.querySelectorAll("[data-style]").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.style === current);
+    });
+    $("customColors").hidden = current !== "custom";
+}
+
+function currentColorValues() {
+    const out = {};
+    Object.keys(colorInputs).forEach((k) => { out[k] = colorInputs[k].value; });
+    return out;
+}
+
+document.querySelectorAll("[data-style]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        const style = btn.dataset.style;
+        const mode = state.mode;
+        if (style === state.palette[mode]) return;
+        if (state.palette[mode] === "custom") state.customColors[mode] = currentColorValues();
+        state.palette[mode] = style;
+        paletteSelect.value = style;
+        if (style === "custom") {
+            const start = state.customColors[mode] || CUSTOM_START[mode];
+            Object.keys(start).forEach((k) => { if (colorInputs[k]) colorInputs[k].value = start[k]; });
+            applyColors();
+        } else {
+            applyPalette(style);
+        }
+        syncStyleUi();
+        scheduleSave();
+    });
+});
 
 function applyPalette(name) {
     const palette = PALETTES[state.mode][name];
@@ -776,6 +811,7 @@ Object.values(colorInputs).forEach(function (input) {
         paletteSelect.value = "custom";
         state.palette[state.mode] = "custom";
         applyColors();
+        syncStyleUi();
     });
 });
 

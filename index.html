@@ -111,12 +111,66 @@
 
                 <h2>Estilo</h2>
 
-                <!-- Las opciones se cargan desde script.js según el modo -->
-                <select id="palette" class="custom-select" aria-label="Estilo de la lámina"></select>
+                <div class="shape-options style-options" id="styleOptions">
+                    <button type="button" class="shape-option style-option" data-style="blanco">
+                        <span class="style-swatch swatch-blanco"></span>
+                        <span>Blanca</span>
+                    </button>
+                    <button type="button" class="shape-option style-option" data-style="negro">
+                        <span class="style-swatch swatch-negro"></span>
+                        <span>Negra</span>
+                    </button>
+                    <button type="button" class="shape-option style-option" data-style="custom">
+                        <span class="style-swatch swatch-custom"></span>
+                        <span>Personalizada</span>
+                    </button>
+                </div>
 
-                <p class="drag-help">
-                    Después podés ajustar cada color en la pestaña Colores.
-                </p>
+                <!-- Selector interno (lo maneja script.js) -->
+                <select id="palette" hidden></select>
+
+                <div id="customColors" class="custom-colors" hidden>
+                        <div class="color-grid">
+
+                            <div class="color-control">
+                                <label for="backgroundColor">Fondo</label>
+                                <input type="color" id="backgroundColor" value="#FFF9FB">
+                            </div>
+
+                            <!-- Mapa geográfico -->
+                            <div class="color-control geo-only">
+                                <label for="terrainColor">Terreno</label>
+                                <input type="color" id="terrainColor" value="#E8E8E8">
+                            </div>
+
+                            <div class="color-control geo-only">
+                                <label for="waterColor">Agua</label>
+                                <input type="color" id="waterColor" value="#A9DDD6">
+                            </div>
+
+                            <div class="color-control geo-only">
+                                <label for="roadColor">Calles</label>
+                                <input type="color" id="roadColor" value="#D982A6">
+                            </div>
+
+                            <!-- Mapa estelar -->
+                            <div class="color-control star-only" hidden>
+                                <label for="skyColor">Cielo</label>
+                                <input type="color" id="skyColor" value="#1E2240">
+                            </div>
+
+                            <div class="color-control star-only" hidden>
+                                <label for="starColor">Estrellas</label>
+                                <input type="color" id="starColor" value="#FFFFFF">
+                            </div>
+
+                            <div class="color-control star-only" hidden>
+                                <label for="lineColor">Líneas</label>
+                                <input type="color" id="lineColor" value="#D982A6">
+                            </div>
+
+                        </div>
+                </div>
 
             </section>
 
@@ -231,7 +285,7 @@
             <h2 class="panel-title">Personalizá tu lámina</h2>
 
             <nav class="tabs" role="tablist">
-                <button type="button" class="tab active" data-tab="estilo">Colores</button>
+                <button type="button" class="tab active" data-tab="estilo">Detalles</button>
                 <button type="button" class="tab" data-tab="forma">Forma</button>
                 <button type="button" class="tab" data-tab="texto">Texto</button>
                 <button type="button" class="tab" data-tab="tamano">Tamaño</button>
@@ -245,54 +299,13 @@
                      ESTILO Y COLORES
                 ========================== -->
 
-                <section class="control-section">
+                <section class="control-section geo-only">
 
-                    <h2>Colores</h2>
+                    <h2>Calles</h2>
 
-                    <div class="color-grid">
+                    <div>
 
-                        <div class="color-control">
-                            <label for="backgroundColor">Fondo</label>
-                            <input type="color" id="backgroundColor" value="#FFF9FB">
-                        </div>
-
-                        <!-- Mapa geográfico -->
-                        <div class="color-control geo-only">
-                            <label for="terrainColor">Terreno</label>
-                            <input type="color" id="terrainColor" value="#E8E8E8">
-                        </div>
-
-                        <div class="color-control geo-only">
-                            <label for="waterColor">Agua</label>
-                            <input type="color" id="waterColor" value="#A9DDD6">
-                        </div>
-
-                        <div class="color-control geo-only">
-                            <label for="roadColor">Calles</label>
-                            <input type="color" id="roadColor" value="#D982A6">
-                        </div>
-
-                        <!-- Mapa estelar -->
-                        <div class="color-control star-only" hidden>
-                            <label for="skyColor">Cielo</label>
-                            <input type="color" id="skyColor" value="#1E2240">
-                        </div>
-
-                        <div class="color-control star-only" hidden>
-                            <label for="starColor">Estrellas</label>
-                            <input type="color" id="starColor" value="#FFFFFF">
-                        </div>
-
-                        <div class="color-control star-only" hidden>
-                            <label for="lineColor">Líneas</label>
-                            <input type="color" id="lineColor" value="#D982A6">
-                        </div>
-
-                    </div>
-
-                    <div class="geo-only">
-
-                        <label for="roadWidth" class="spaced-label">Grosor de calles</label>
+                        <label for="roadWidth">Grosor de calles</label>
 
                         <select id="roadWidth" class="custom-select">
                             <option value="0.6">Fino</option>

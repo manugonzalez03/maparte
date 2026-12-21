@@ -1179,3 +1179,20 @@ body.admin .admin-link {
     outline: 2px solid var(--rosa-oscuro);
     outline-offset: 2px;
 }
+
+/* Estilo: Blanca · Negra · Personalizada */
+.style-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid #D9D9D9;
+    display: inline-block;
+}
+
+.swatch-blanco { background: #FFFFFF; }
+.swatch-negro  { background: #111111; border-color: #111111; }
+.swatch-custom { background: conic-gradient(#D982A6, #27AAA8, #E8C07D, #1E2240, #D982A6); border-color: transparent; }
+
+.custom-colors {
+    margin-top: 12px;
+}
