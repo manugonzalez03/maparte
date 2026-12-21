@@ -408,13 +408,15 @@ input[type="range"] {
 }
 
 .shape-option:hover {
-    border-color: var(--rosa);
+    border-color: #EDB9CE;
+    background: var(--rosa-claro);
+    color: var(--rosa);
 }
 
 .shape-option.active {
     border-color: var(--rosa);
-    background: var(--rosa-claro);
-    color: var(--rosa);
+    background: var(--rosa);
+    color: #ffffff;
 }
 
 .shape-icon {
@@ -538,14 +540,16 @@ input[type="range"] {
 }
 
 .mode-option:hover {
-    border-color: var(--rosa);
+    border-color: #EDB9CE;
+    background: var(--rosa-claro);
+    color: var(--rosa);
     transform: translateY(-1px);
 }
 
 .mode-option.active {
     border-color: var(--rosa);
-    background: var(--rosa-claro);
-    color: var(--rosa);
+    background: var(--rosa);
+    color: #ffffff;
 }
 
 .mode-icon {
@@ -568,7 +572,7 @@ input[type="range"] {
 }
 
 .mode-option.active .mode-description {
-    color: #B96D8D;
+    color: #FFE9F2;
 }
 
 
@@ -1336,4 +1340,58 @@ body.admin .admin-link {
 .guide-faq summary:focus-visible {
     outline: 2px solid var(--rosa);
     outline-offset: 2px;
+}
+
+/* Cruz para cerrar los carteles */
+.dialog-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #888888;
+    font-family: inherit;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.dialog-close:hover {
+    background: var(--rosa-claro);
+    color: var(--rosa-oscuro);
+}
+
+.dialog-close:focus {
+    outline: none;
+}
+
+.dialog-close:focus-visible {
+    outline: 2px solid var(--rosa);
+}
+
+.order-dialog h2:focus {
+    outline: none;
+}
+
+/* Al tocar: un poco más intenso mientras se presiona */
+.mode-option:active,
+.shape-option:active {
+    border-color: var(--rosa-oscuro);
+    background: var(--rosa-oscuro);
+    color: #ffffff;
+}
+
+.mode-option,
+.shape-option {
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+/* Los círculos de color se ven sobre el rosa */
+.style-option.active .style-swatch {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
