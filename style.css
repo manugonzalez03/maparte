@@ -1478,3 +1478,23 @@ body.hide-poster:not(.admin) .poster {
         color: #333333;
     }
 }
+
+/* Elementos del cielo: cada uno con su color al lado */
+.sky-element {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.sky-element .checkbox {
+    margin-top: 0;
+}
+
+.sky-element > label:not(.checkbox) {
+    margin: 0;
+    font-size: 13px;
+}

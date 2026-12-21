@@ -159,16 +159,6 @@
                                 <input type="color" id="skyColor" value="#1E2240">
                             </div>
 
-                            <div class="color-control star-only" hidden>
-                                <label for="starColor">Estrellas</label>
-                                <input type="color" id="starColor" value="#FFFFFF">
-                            </div>
-
-                            <div class="color-control star-only" hidden>
-                                <label for="lineColor">Líneas</label>
-                                <input type="color" id="lineColor" value="#D982A6">
-                            </div>
-
                         </div>
                 </div>
 
@@ -331,20 +321,30 @@
 
                     <h2>Elementos del cielo</h2>
 
-                    <label class="checkbox">
-                        <input type="checkbox" id="showConstellations" checked>
-                        <span>Líneas de constelaciones</span>
-                    </label>
+                    <div class="sky-element">
+                        <label for="starColor">Estrellas</label>
+                        <input type="color" id="starColor" value="#FFFFFF" aria-label="Color de las estrellas">
+                    </div>
 
-                    <label class="checkbox">
-                        <input type="checkbox" id="showConstellationNames">
-                        <span>Nombres de constelaciones</span>
-                    </label>
+                    <div class="sky-element">
+                        <label class="checkbox">
+                            <input type="checkbox" id="showConstellations" checked>
+                            <span>Líneas de constelaciones</span>
+                        </label>
+                        <input type="color" id="lineColor" value="#D982A6" aria-label="Color de las líneas">
+                    </div>
 
-                    <label class="checkbox">
-                        <input type="checkbox" id="showGrid">
-                        <span>Cuadrícula</span>
-                    </label>
+                    <div class="sky-element">
+                        <label class="checkbox">
+                            <input type="checkbox" id="showConstellationNames">
+                            <span>Nombres de constelaciones</span>
+                        </label>
+                    </div>
+
+                    <p class="drag-help">Tocá el círculo de color para cambiarlo. Los nombres usan el mismo color que las líneas.</p>
+
+                    <!-- La cuadrícula ya no se ofrece; queda apagada -->
+                    <input type="checkbox" id="showGrid" hidden>
 
                 </section>
 
@@ -677,7 +677,7 @@
                 </li>
                 <li>
                     <span class="welcome-icon">🎨</span>
-                    <div><b>Elegí el estilo.</b> Blanca, Negra o Personalizada. En Personalizada aparecen los colores para elegir uno por uno.</div>
+                    <div><b>Elegí el estilo.</b> Blanca, Negra o Personalizada. En Personalizada aparecen los colores para elegir uno por uno. En el estelar, el color de las estrellas y las constelaciones está en la pestaña <em>Detalles</em>.</div>
                 </li>
                 <li>
                     <span class="welcome-icon">📍</span>
