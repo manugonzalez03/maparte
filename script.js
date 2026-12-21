@@ -103,8 +103,8 @@ const DEFAULT_TEXT_LAYOUT = {
     title:    { x: 0.5, top: 0.085 },
     subtitle: { x: 0.5, top: 0.145 },
     extra:    { x: 0.5, bottom: 0.135 },
-    coords:   { x: 0.5, bottom: 0.09 },
-    signs:    { x: 0.5, top: 0.215 }
+    coords:   { x: 0.5, bottom: 0.08 },
+    signs:    { x: 0.5, bottom: 0.14 }
 };
 
 const CREDIT_TEXT = "© OpenStreetMap contributors · © OpenMapTiles";
@@ -234,7 +234,7 @@ const state = {
     timeZone: null,
     marker: { type: "none", lat: -43.2533, lng: -65.3094 },
     extraTexts: [{ text: "", vertical: false }],   // textos libres
-    signs: { sun: "", asc: "", moon: "" },          // signos del mapa estelar
+    signs: { sun: "", asc: "", moon: "", weight: "normal" },          // signos del mapa estelar
     textPos: null,                       // se calcula al iniciar
     palette: { geo: "blanco", star: "blanco" },
     customColors: { geo: null, star: null },
@@ -1267,13 +1267,24 @@ const SIGN_FONT = "Noto Sans Symbols";
 
 // Íconos dibujados en una caja de 24 × 24 (iguales en la vista previa y en el archivo)
 const SIGN_ICONS = {
-    sun:  { label: "Sol",        stroke: "M12 4a8 8 0 1 0 0.001 0Z", fill: "M12 10.2a1.8 1.8 0 1 0 0.001 0Z" },
+    sun:  { label: "Sol",        stroke: "M12 7.5a4.5 4.5 0 1 0 0.001 0Z M12 1.5v3 M12 19.5v3 M1.5 12h3 M19.5 12h3 M4.58 4.58l2.12 2.12 M17.3 17.3l2.12 2.12 M4.58 19.42l2.12-2.12 M17.3 6.7l2.12-2.12" },
     asc:  { label: "Ascendente", stroke: "M12 21V4M6 10l6-6 6 6" },
-    moon: { label: "Luna",       fill: "M15 3a9 9 0 1 0 6.3 15.4A7.3 7.3 0 0 1 15 3Z" }
+    moon: { label: "Luna",       stroke: "M15 3a9 9 0 1 0 6.3 15.4A7.3 7.3 0 0 1 15 3Z" }
 };
 const SIGN_ORDER = ["sun", "asc", "moon"];
 
-const SIGN_STYLE = { icon: 0.03, glyph: 0.042, gap: 0.012, column: 0.085 };   // × B
+const SIGN_STYLE = { icon: 0.024, glyph: 0.034, gap: 0.008, column: 0.075 };   // × B
+
+// Grosor de íconos y símbolos: trazo de los íconos y peso de la tipografía de símbolos
+const SIGN_WEIGHTS = {
+    fino:   { stroke: 1.1, font: 300 },
+    normal: { stroke: 1.7, font: 400 },
+    grueso: { stroke: 2.5, font: 700 }
+};
+
+function signWeight() {
+    return SIGN_WEIGHTS[state.signs.weight] || SIGN_WEIGHTS.normal;
+}
 
 function activeSigns() {
     return SIGN_ORDER.filter((k) => ZODIAC[state.signs[k]]);
@@ -1282,7 +1293,7 @@ function activeSigns() {
 function signIconSvg(key) {
     const icon = SIGN_ICONS[key];
     let inner = "";
-    if (icon.stroke) inner += `<path d="${icon.stroke}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (icon.stroke) inner += `<path d="${icon.stroke}" fill="none" stroke="currentColor" stroke-width="${signWeight().stroke}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (icon.fill) inner += `<path d="${icon.fill}" fill="currentColor"/>`;
     return `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
 }
@@ -1292,6 +1303,7 @@ function updateSigns() {
     const list = activeSigns();
     el.hidden = state.mode !== "star" || !list.length;
     el.innerHTML = "";
+    el.style.setProperty("--sign-weight", signWeight().font);
     list.forEach(function (key) {
         const col = document.createElement("span");
         col.className = "sign-col";
@@ -1315,7 +1327,7 @@ async function loadSignFont(B) {
     const glyphs = activeSigns().map((k) => ZODIAC[state.signs[k]].glyph).join("");
     if (!glyphs) return;
     try {
-        await document.fonts.load(`400 ${Math.round(B * SIGN_STYLE.glyph)}px "${SIGN_FONT}"`, glyphs);
+        await document.fonts.load(`${signWeight().font} ${Math.round(B * SIGN_STYLE.glyph)}px "${SIGN_FONT}"`, glyphs);
     } catch (error) { /* se usa la fuente del sistema */ }
 }
 
@@ -1340,14 +1352,14 @@ function drawSigns(ctx, cx, cy, B, color) {
         ctx.save();
         ctx.translate(x - icon / 2, top);
         ctx.scale(icon / 24, icon / 24);
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = signWeight().stroke;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         if (spec.stroke) ctx.stroke(new Path2D(spec.stroke));
         if (spec.fill) ctx.fill(new Path2D(spec.fill));
         ctx.restore();
         // Signo
-        ctx.font = `400 ${glyphSize}px "${SIGN_FONT}", "Segoe UI Symbol", sans-serif`;
+        ctx.font = `${signWeight().font} ${glyphSize}px "${SIGN_FONT}", "Segoe UI Symbol", sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(ZODIAC[state.signs[key]].glyph + VS_TEXT, x, top + icon + gap + glyphSize / 2);
@@ -1373,7 +1385,14 @@ function drawSigns(ctx, cx, cy, B, color) {
 
 function syncSignSelects() {
     SIGN_ORDER.forEach((key) => { $("sign-" + key).value = state.signs[key] || ""; });
+    $("signWeight").value = state.signs.weight || "normal";
 }
+
+$("signWeight").addEventListener("change", function () {
+    state.signs.weight = this.value;
+    updateSigns();
+    scheduleSave();
+});
 
 
 /* =========================
@@ -2074,7 +2093,7 @@ function applyDesign(d) {
     setIf(starDate, d.starDate);
     setIf(starTime, d.starTime);
     if (d.signs) {
-        state.signs = Object.assign({ sun: "", asc: "", moon: "" }, d.signs);
+        state.signs = Object.assign({ sun: "", asc: "", moon: "", weight: "normal" }, d.signs);
     }
     if (d.sky) {
         checkIf(showConstellations, d.sky.lines);

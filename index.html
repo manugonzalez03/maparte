@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;700&family=Josefin+Sans:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Noto+Sans+Symbols&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;700&family=Josefin+Sans:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Noto+Sans+Symbols:wght@300;400;700&display=swap"
     >
 
     <link rel="stylesheet" href="style.css">
@@ -556,7 +556,7 @@
                     <p class="drag-help top-help">Elegí los que quieras sumar a la lámina. Aparecen juntos y se pueden mover.</p>
 
                     <div class="sign-selects">
-                        <label for="sign-sun"><span class="sign-label-icon">☉</span> Signo solar</label>
+                        <label for="sign-sun"><span class="sign-label-icon">☀</span> Signo solar</label>
                         <select id="sign-sun" class="custom-select"></select>
 
                         <label for="sign-asc"><span class="sign-label-icon">↑</span> Ascendente</label>
@@ -564,6 +564,13 @@
 
                         <label for="sign-moon"><span class="sign-label-icon">☽</span> Signo lunar</label>
                         <select id="sign-moon" class="custom-select"></select>
+
+                        <label for="signWeight">Grosor</label>
+                        <select id="signWeight" class="custom-select">
+                            <option value="fino">Fino</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="grueso">Grueso</option>
+                        </select>
                     </div>
 
                 </section>
