@@ -1433,3 +1433,48 @@ body.admin .admin-link {
     background: #1EBE5A;
     color: #ffffff;
 }
+
+/* =========================
+   ACCESO MAPARTE Y PROTECCIÓN
+========================= */
+
+/* El acceso no se ve para el público; solo aparece "Salir" estando adentro */
+.admin-link {
+    display: none;
+}
+
+body.admin .admin-link {
+    display: block;
+}
+
+/* La lámina no se puede seleccionar, arrastrar ni guardar con toque largo */
+.poster,
+.poster * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.poster img,
+.poster canvas {
+    -webkit-user-drag: none;
+}
+
+body.hide-poster:not(.admin) .poster {
+    visibility: hidden;
+}
+
+/* Imprimir o "guardar como PDF" no muestra la lámina */
+@media print {
+    body:not(.admin) .poster {
+        visibility: hidden;
+    }
+
+    body:not(.admin)::before {
+        content: "La vista previa de Maparte no se puede imprimir. Pedí tu lámina en manugonzalez03.github.io/maparte";
+        display: block;
+        padding: 40px;
+        font: 16px "Poppins", sans-serif;
+        color: #333333;
+    }
+}

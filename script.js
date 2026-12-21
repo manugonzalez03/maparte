@@ -2173,12 +2173,19 @@ function setAdmin(on) {
     } catch (error) { /* el navegador no deja guardar: se pide la clave cada vez */ }
 }
 
-adminLink.addEventListener("click", async function () {
+adminLink.addEventListener("click", function () {
     if (document.body.classList.contains("admin")) {
         setAdmin(false);
         setStatus("");
         return;
     }
+    askAdminPassword();
+});
+
+// El acceso no se ve para el público. Se abre con:
+//  · el link secreto  …/maparte/?acceso
+//  · 5 toques seguidos sobre el logo
+async function askAdminPassword() {
     const password = prompt("Clave de Maparte:");
     if (!password) return;
     try {
@@ -2191,6 +2198,71 @@ adminLink.addEventListener("click", async function () {
     } catch (error) {
         alert("Este navegador no permite verificar la clave. Abrí la app desde su dirección segura (https).");
     }
+}
+
+(function secretAccess() {
+    let taps = 0;
+    let timer = null;
+    const logo = document.querySelector(".header .logo");
+    if (logo) {
+        logo.addEventListener("click", function () {
+            taps += 1;
+            clearTimeout(timer);
+            timer = setTimeout(() => { taps = 0; }, 1500);
+            if (taps >= 5) {
+                taps = 0;
+                if (!document.body.classList.contains("admin")) askAdminPassword();
+            }
+        });
+    }
+    if (new URLSearchParams(location.search).has("acceso")) {
+        // Se quita "?acceso" de la dirección para que no quede en links compartidos
+        const clean = location.pathname + location.hash;
+        history.replaceState(null, "", clean);
+        if (!document.body.classList.contains("admin")) setTimeout(askAdminPassword, 400);
+    }
+})();
+
+
+/* =========================
+   PROTECCIÓN DE LA VISTA PREVIA
+   Para el público: sin menú del botón derecho, sin arrastrar imágenes,
+   sin guardar ni imprimir la página. No es infalible (nada en una página
+   web lo es), pero frena la copia casual. Con el acceso Maparte no aplica.
+========================= */
+
+function isAdmin() {
+    return document.body.classList.contains("admin");
+}
+
+function isEditable(target) {
+    return target && target.closest && target.closest("input, textarea, select, [contenteditable]");
+}
+
+document.addEventListener("contextmenu", function (event) {
+    if (!isAdmin() && !isEditable(event.target)) event.preventDefault();
+});
+
+document.addEventListener("dragstart", function (event) {
+    if (!isAdmin() && event.target && event.target.closest && event.target.closest("img, canvas, svg, #poster")) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("keydown", function (event) {
+    if (isAdmin()) return;
+    const key = (event.key || "").toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && (key === "s" || key === "p")) {
+        event.preventDefault();
+    }
+});
+
+// Tecla "Impr Pant": se tapa la lámina un momento (la captura sale en blanco en muchos equipos)
+document.addEventListener("keyup", function (event) {
+    if (isAdmin() || event.key !== "PrintScreen") return;
+    document.body.classList.add("hide-poster");
+    try { navigator.clipboard.writeText("© Maparte"); } catch (error) { /* sin permiso */ }
+    setTimeout(() => document.body.classList.remove("hide-poster"), 1500);
 });
 
 (function restoreAdmin() {
