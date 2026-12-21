@@ -408,15 +408,13 @@ input[type="range"] {
 }
 
 .shape-option:hover {
-    border-color: #EDB9CE;
-    background: var(--rosa-claro);
-    color: var(--rosa);
+    border-color: var(--rosa);
 }
 
 .shape-option.active {
     border-color: var(--rosa);
-    background: var(--rosa);
-    color: #ffffff;
+    background: var(--rosa-claro);
+    color: var(--rosa);
 }
 
 .shape-icon {
@@ -540,16 +538,14 @@ input[type="range"] {
 }
 
 .mode-option:hover {
-    border-color: #EDB9CE;
-    background: var(--rosa-claro);
-    color: var(--rosa);
+    border-color: var(--rosa);
     transform: translateY(-1px);
 }
 
 .mode-option.active {
     border-color: var(--rosa);
-    background: var(--rosa);
-    color: #ffffff;
+    background: var(--rosa-claro);
+    color: var(--rosa);
 }
 
 .mode-icon {
@@ -572,7 +568,7 @@ input[type="range"] {
 }
 
 .mode-option.active .mode-description {
-    color: #FFE9F2;
+    color: #B96D8D;
 }
 
 
@@ -1377,21 +1373,63 @@ body.admin .admin-link {
     outline: none;
 }
 
-/* Al tocar: un poco más intenso mientras se presiona */
-.mode-option:active,
-.shape-option:active {
-    border-color: var(--rosa-oscuro);
+
+/* =========================
+   BOTONES DE ACCIÓN
+   Suaves de entrada; se intensifican al pasar el cursor y al tocar
+========================= */
+
+.generate-button,
+.search-button {
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.generate-button {
+    background: #F9DCE8;
+    color: #B65A82;
+}
+
+.generate-button:hover:not(:disabled) {
+    background: var(--rosa);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(217, 130, 166, 0.35);
+}
+
+.generate-button:active:not(:disabled) {
     background: var(--rosa-oscuro);
     color: #ffffff;
+    transform: translateY(1px);
 }
 
-.mode-option,
-.shape-option {
-    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+.search-button {
+    background: #DDF2EF;
+    color: #3E9C92;
 }
 
-/* Los círculos de color se ven sobre el rosa */
-.style-option.active .style-swatch {
-    border-color: #ffffff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+.search-button:hover:not(:disabled) {
+    background: var(--verde-agua-oscuro);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(127, 198, 188, 0.35);
+}
+
+.search-button:active:not(:disabled) {
+    background: #5FB3A8;
+    color: #ffffff;
+    transform: translateY(1px);
+}
+
+.whatsapp-button {
+    background: #DDF7E7;
+    color: #1E9E50;
+}
+
+.whatsapp-button:hover:not(:disabled) {
+    background: #25D366;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+}
+
+.whatsapp-button:active:not(:disabled) {
+    background: #1EBE5A;
+    color: #ffffff;
 }
