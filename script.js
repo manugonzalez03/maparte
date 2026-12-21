@@ -63,15 +63,15 @@ const PALETTES = {
         negro:  { name: "Negra",  background: "#111111", terrain: "#111111", water: "#2E2E2E", road: "#F2F2F2", text: "#FFFFFF", coords: "#A0A0A0" }
     },
     star: {
-        blanco: { name: "Blanca", background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", names: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
-        negro:  { name: "Negra",  background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", names: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" }
+        blanco: { name: "Blanca", background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", names: "#4A4A4A", signs: "#1A1A1A", text: "#1A1A1A", coords: "#777777" },
+        negro:  { name: "Negra",  background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", names: "#BDBDBD", signs: "#FFFFFF", text: "#FFFFFF", coords: "#A0A0A0" }
     }
 };
 
 // Punto de partida al elegir "Personalizada" por primera vez (los colores de Maparte)
 const CUSTOM_START = {
     geo:  { background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
-    star: { background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", names: "#D982A6", text: "#333333", coords: "#888888" }
+    star: { background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", names: "#D982A6", signs: "#333333", text: "#333333", coords: "#888888" }
 };
 
 // Colores que comparten los dos modos (cada modo guarda los suyos)
@@ -169,6 +169,7 @@ const colorInputs = {
     stars: $("starColor"),
     lines: $("lineColor"),
     names: $("nameColor"),
+    signs: $("signColor"),
     text: $("textColor"),
     coords: $("coordinatesColor")
 };
@@ -791,7 +792,7 @@ function applyPalette(name) {
 
 function applyColors() {
     const colors = getColors();
-    textElements.signs.style.color = colors.text;
+    textElements.signs.style.color = colors.signs;
 
     poster.style.backgroundColor = colors.background;
     textElements.title.style.color = colors.text;
@@ -2066,6 +2067,7 @@ function applyDesign(d) {
         }
         // Diseños de antes: los nombres usaban el color de las líneas
         if (!d.colors.names && d.colors.lines) colorInputs.names.value = d.colors.lines;
+        if (!d.colors.signs && d.colors.text) colorInputs.signs.value = d.colors.text;
     }
     setIf(markerColorInput, d.markerColor);
     setIf(roadWidthSelect, d.roadWidth);
@@ -2320,7 +2322,7 @@ async function buildPosterCanvas(dpi) {
 
     // Signos (sol, ascendente, luna)
     if (state.mode === "star") {
-        drawSigns(ctx, state.textPos.signs.x * W, state.textPos.signs.y * H, B, colors.text);
+        drawSigns(ctx, state.textPos.signs.x * W, state.textPos.signs.y * H, B, colors.signs);
     }
 
     // Textos libres (horizontales o verticales)

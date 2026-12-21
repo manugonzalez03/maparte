@@ -349,6 +349,39 @@
 
                 </section>
 
+                <!-- =========================
+                     SIGNOS (solo mapa estelar)
+                ========================== -->
+
+                <section class="control-section star-only" hidden>
+
+                    <h2>Tus signos</h2>
+
+                    <p class="drag-help top-help">Elegí los que quieras sumar a la lámina. Aparecen juntos y se pueden mover.</p>
+
+                    <div class="sign-selects">
+                        <label for="sign-sun"><span class="sign-label-icon">☀</span> Signo solar</label>
+                        <select id="sign-sun" class="custom-select"></select>
+
+                        <label for="sign-asc"><span class="sign-label-icon">↑</span> Ascendente</label>
+                        <select id="sign-asc" class="custom-select"></select>
+
+                        <label for="sign-moon"><span class="sign-label-icon">☽</span> Signo lunar</label>
+                        <select id="sign-moon" class="custom-select"></select>
+
+                        <label for="signColor">Color</label>
+                        <input type="color" id="signColor" value="#1A1A1A" aria-label="Color de los signos">
+
+                        <label for="signWeight">Grosor</label>
+                        <select id="signWeight" class="custom-select">
+                            <option value="fino">Fino</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="grueso">Grueso</option>
+                        </select>
+                    </div>
+
+                </section>
+
                 </div>
 
                 <div class="tab-panel" data-panel="forma" hidden>
@@ -545,35 +578,6 @@
 
                 </section>
 
-                <!-- =========================
-                     SIGNOS (solo mapa estelar)
-                ========================== -->
-
-                <section class="control-section star-only" hidden>
-
-                    <h2>Tus signos</h2>
-
-                    <p class="drag-help top-help">Elegí los que quieras sumar a la lámina. Aparecen juntos y se pueden mover.</p>
-
-                    <div class="sign-selects">
-                        <label for="sign-sun"><span class="sign-label-icon">☀</span> Signo solar</label>
-                        <select id="sign-sun" class="custom-select"></select>
-
-                        <label for="sign-asc"><span class="sign-label-icon">↑</span> Ascendente</label>
-                        <select id="sign-asc" class="custom-select"></select>
-
-                        <label for="sign-moon"><span class="sign-label-icon">☽</span> Signo lunar</label>
-                        <select id="sign-moon" class="custom-select"></select>
-
-                        <label for="signWeight">Grosor</label>
-                        <select id="signWeight" class="custom-select">
-                            <option value="fino">Fino</option>
-                            <option value="normal" selected>Normal</option>
-                            <option value="grueso">Grueso</option>
-                        </select>
-                    </div>
-
-                </section>
 
                 </div>
 
@@ -712,7 +716,7 @@
                 </li>
                 <li>
                     <span class="welcome-icon">🎨</span>
-                    <div><b>Elegí el estilo.</b> Blanca, Negra o Personalizada. En Personalizada aparecen los colores para elegir uno por uno. En el estelar, el color de las estrellas y las constelaciones está en la pestaña <em>Detalles</em>.</div>
+                    <div><b>Elegí el estilo.</b> Blanca, Negra o Personalizada. En Personalizada aparecen los colores para elegir uno por uno. En el estelar, en la pestaña <em>Detalles</em> elegís el color de las estrellas y las constelaciones, y podés sumar tu signo solar, ascendente y lunar.</div>
                 </li>
                 <li>
                     <span class="welcome-icon">📍</span>
@@ -728,7 +732,7 @@
                 </li>
                 <li>
                     <span class="welcome-icon">✏️</span>
-                    <div><b>Escribí los textos.</b> En la pestaña <em>Texto</em> cambiás el título, el subtítulo, una frase y la tipografía. Los textos también se pueden arrastrar sobre la lámina. En el estelar podés sumar tu signo solar, ascendente y lunar.</div>
+                    <div><b>Escribí los textos.</b> En la pestaña <em>Texto</em> cambiás el título, el subtítulo, una frase y la tipografía. Los textos también se pueden arrastrar sobre la lámina.</div>
                 </li>
                 <li>
                     <span class="welcome-icon">📏</span>

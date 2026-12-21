@@ -1666,3 +1666,7 @@ body.hide-poster:not(.admin) .poster {
 .poster-info .poster-signs[hidden] {
     display: none;
 }
+
+.sign-selects input[type="color"] {
+    justify-self: end;
+}
