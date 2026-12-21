@@ -255,8 +255,6 @@
 
                     <p id="posterSubtitle" class="poster-text">Chubut, Argentina</p>
 
-                    <p id="posterExtra" class="poster-text" hidden></p>
-
                     <p id="coordinates" class="poster-text">43.2533° S · 65.3094° O</p>
 
                     <p id="credit" class="credit">© OpenStreetMap contributors · © OpenMapTiles</p>
@@ -493,14 +491,20 @@
 
                     <h2>Texto</h2>
 
+                    <p class="move-tip">
+                        ✋ <b>Todos los textos se pueden mover:</b> arrastralos sobre la lámina y ubicalos donde quieras.
+                    </p>
+
                     <label for="mapTitle">Título</label>
                     <input type="text" id="mapTitle" placeholder="TRELEW">
 
                     <label for="mapSubtitle" class="spaced-label">Subtítulo</label>
                     <input type="text" id="mapSubtitle" placeholder="Ej. Chubut, Argentina · o una dedicatoria">
 
-                    <label for="mapExtra" class="spaced-label">Texto extra</label>
-                    <input type="text" id="mapExtra" placeholder="Ej. El cielo del día que llegaste">
+                    <label class="spaced-label">Más textos</label>
+                    <div id="extraTextsList" class="extra-list"></div>
+                    <button type="button" id="addExtraText" class="add-text-button">+ Agregar otro texto</button>
+                    <p class="drag-help">Con ↔ / ↕ cambiás cada texto a horizontal o vertical.</p>
 
                     <label for="fontFamily" class="spaced-label">Tipografía</label>
 
@@ -530,10 +534,6 @@
                         <input type="checkbox" id="showCoordinates" checked>
                         <span>Mostrar coordenadas</span>
                     </label>
-
-                    <p class="drag-help">
-                        Arrastrá los textos de la lámina para ubicarlos donde quieras.
-                    </p>
 
                     <button type="button" id="resetTextPosition" class="reset-position-button">
                         Restablecer posiciones

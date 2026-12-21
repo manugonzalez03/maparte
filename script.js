@@ -156,7 +156,6 @@ const cityInput = $("city");
 const searchButton = $("searchButton");
 const titleInput = $("mapTitle");
 const subtitleInput = $("mapSubtitle");
-const extraInput = $("mapExtra");
 const fontSelect = $("fontFamily");
 
 const paletteSelect = $("palette");
@@ -199,9 +198,9 @@ const credit = $("credit");
 const textElements = {
     title: $("posterTitle"),
     subtitle: $("posterSubtitle"),
-    extra: $("posterExtra"),
     coords: $("coordinates")
 };
+let extraElements = [];   // textos libres que se suman en la lámina
 
 const photoLayer = $("photoLayer");
 const photoEnabled = $("photoEnabled");
@@ -232,6 +231,7 @@ const state = {
     place: { lat: -43.2533, lng: -65.3094, name: "Trelew", region: "Chubut, Argentina" },
     timeZone: null,
     marker: { type: "none", lat: -43.2533, lng: -65.3094 },
+    extraTexts: [{ text: "", vertical: false }],   // textos libres
     textPos: null,                       // se calcula al iniciar
     palette: { geo: "blanco", star: "blanco" },
     customColors: { geo: null, star: null },
@@ -775,7 +775,7 @@ function applyColors() {
     poster.style.backgroundColor = colors.background;
     textElements.title.style.color = colors.text;
     textElements.subtitle.style.color = colors.coords;
-    textElements.extra.style.color = colors.text;
+    extraElements.forEach((el) => { el.style.color = colors.text; });
     textElements.coords.style.color = colors.coords;
     credit.style.color = colors.coords;
     markerPath.setAttribute("fill", colors.marker);
@@ -1117,13 +1117,7 @@ function applyFont() {
     requestSkyDraw();
 }
 
-function updateExtra() {
-    textElements.extra.textContent = extraInput.value;
-    textElements.extra.hidden = !extraInput.value.trim();
-}
-
 titleInput.addEventListener("input", updateTitle);
-extraInput.addEventListener("input", updateExtra);
 
 subtitleInput.addEventListener("input", function () {
     state.subtitleCustom = subtitleInput.value.trim() !== "";
@@ -1147,15 +1141,27 @@ function placeTexts() {
         textElements[key].style.left = state.textPos[key].x * W + "px";
         textElements[key].style.top = state.textPos[key].y * H + "px";
     }
+    ensureExtraPositions();
+    state.extraTexts.forEach(function (item, i) {
+        const el = extraElements[i];
+        if (!el) return;
+        el.style.left = item.x * W + "px";
+        el.style.top = item.y * H + "px";
+    });
 }
 
 function resetTextPositions() {
     state.textPos = defaultTextPositions();
+    state.extraTexts.forEach(function (item, i) {
+        const p = extraDefaultPosition(i);
+        item.x = p.x;
+        item.y = p.y;
+    });
     placeTexts();
     scheduleSave();
 }
 
-function makeDraggable(element, key) {
+function makeDraggable(element, getPos, setPos) {
     let dragging = false;
     let offsetX = 0;
     let offsetY = 0;
@@ -1166,8 +1172,9 @@ function makeDraggable(element, key) {
         element.setPointerCapture(event.pointerId);
 
         const posterRect = poster.getBoundingClientRect();
-        offsetX = event.clientX - posterRect.left - state.textPos[key].x * posterRect.width;
-        offsetY = event.clientY - posterRect.top - state.textPos[key].y * posterRect.height;
+        const pos = getPos();
+        offsetX = event.clientX - posterRect.left - pos.x * posterRect.width;
+        offsetY = event.clientY - posterRect.top - pos.y * posterRect.height;
 
         event.preventDefault();
     });
@@ -1176,8 +1183,10 @@ function makeDraggable(element, key) {
         if (!dragging) return;
 
         const posterRect = poster.getBoundingClientRect();
-        const halfW = element.offsetWidth / 2;
-        const halfH = element.offsetHeight / 2;
+        // Un texto vertical ocupa su alto a lo ancho
+        const vertical = element.classList.contains("vertical");
+        const halfW = (vertical ? element.offsetHeight : element.offsetWidth) / 2;
+        const halfH = (vertical ? element.offsetWidth : element.offsetHeight) / 2;
 
         let x = event.clientX - posterRect.left - offsetX;
         let y = event.clientY - posterRect.top - offsetY;
@@ -1185,7 +1194,7 @@ function makeDraggable(element, key) {
         x = Math.max(halfW, Math.min(x, posterRect.width - halfW));
         y = Math.max(halfH, Math.min(y, posterRect.height - halfH));
 
-        state.textPos[key] = { x: x / posterRect.width, y: y / posterRect.height };
+        setPos({ x: x / posterRect.width, y: y / posterRect.height });
         placeTexts();
     });
 
@@ -1204,9 +1213,109 @@ function makeDraggable(element, key) {
 }
 
 for (const key in textElements) {
-    makeDraggable(textElements[key], key);
+    makeDraggable(textElements[key], () => state.textPos[key], (p) => { state.textPos[key] = p; });
 }
 resetTextPosition.addEventListener("click", resetTextPositions);
+
+
+/* =========================
+   TEXTOS LIBRES
+   La gente puede sumar todos los textos que quiera; cada uno se
+   arrastra sobre la lámina y puede ir horizontal o vertical.
+========================= */
+
+const extraList = $("extraTextsList");
+const posterInfo = $("posterInfo");
+
+function extraDefaultPosition(i) {
+    const base = (state.textPos && state.textPos.extra) || defaultTextPositions().extra;
+    return { x: 0.5, y: Math.max(0.06, base.y - 0.05 * i) };
+}
+
+function ensureExtraPositions() {
+    state.extraTexts.forEach(function (item, i) {
+        if (typeof item.x !== "number" || typeof item.y !== "number") {
+            const p = extraDefaultPosition(i);
+            item.x = p.x;
+            item.y = p.y;
+        }
+    });
+}
+
+function buildExtraTexts(focusIndex) {
+    ensureExtraPositions();
+    extraElements.forEach((el) => el.remove());
+    extraElements = [];
+    extraList.innerHTML = "";
+    const color = colorInputs.text.value;
+
+    state.extraTexts.forEach(function (item, i) {
+        // En la lámina
+        const el = document.createElement("p");
+        el.className = "poster-text poster-extra" + (item.vertical ? " vertical" : "");
+        el.textContent = item.text;
+        el.hidden = !item.text.trim();
+        el.style.color = color;
+        posterInfo.insertBefore(el, textElements.coords);
+        makeDraggable(el, () => state.extraTexts[i], (p) => { state.extraTexts[i].x = p.x; state.extraTexts[i].y = p.y; });
+        extraElements.push(el);
+
+        // En el panel
+        const row = document.createElement("div");
+        row.className = "extra-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = item.text;
+        input.placeholder = i === 0 ? "Ej. El cielo del día que llegaste" : "Otro texto";
+        input.setAttribute("aria-label", "Texto " + (i + 1));
+        input.addEventListener("input", function () {
+            item.text = input.value;
+            el.textContent = input.value;
+            el.hidden = !input.value.trim();
+            scheduleSave();
+        });
+
+        const turn = document.createElement("button");
+        turn.type = "button";
+        turn.className = "extra-turn" + (item.vertical ? " active" : "");
+        turn.textContent = item.vertical ? "↕" : "↔";
+        turn.title = item.vertical ? "Vertical (tocá para ponerlo horizontal)" : "Horizontal (tocá para ponerlo vertical)";
+        turn.setAttribute("aria-label", turn.title);
+        turn.addEventListener("click", function () {
+            item.vertical = !item.vertical;
+            buildExtraTexts();
+            scheduleSave();
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "extra-remove";
+        remove.textContent = "×";
+        remove.title = "Quitar este texto";
+        remove.setAttribute("aria-label", "Quitar este texto");
+        remove.addEventListener("click", function () {
+            state.extraTexts.splice(i, 1);
+            buildExtraTexts();
+            scheduleSave();
+        });
+
+        row.append(input, turn, remove);
+        extraList.appendChild(row);
+        if (focusIndex === i) setTimeout(() => input.focus(), 0);
+    });
+
+    placeTexts();
+}
+
+$("addExtraText").addEventListener("click", function () {
+    const i = state.extraTexts.length;
+    const p = extraDefaultPosition(i);
+    state.extraTexts.push({ text: "", x: p.x, y: p.y, vertical: false });
+    buildExtraTexts(i);
+    scheduleSave();
+});
+
 
 
 /* =========================
@@ -1687,9 +1796,9 @@ function applyPreset(name) {
     }
 
     titleInput.value = preset.christmas ? `NAVIDAD ${starDate.value.slice(0, 4)}` : preset.title;
-    extraInput.value = preset.extra;
+    state.extraTexts = [{ text: preset.extra, vertical: false }];
     updateTitle();
-    updateExtra();
+    buildExtraTexts();
 
     state.subtitleCustom = false;
     refreshAutoSubtitle();
@@ -1746,7 +1855,7 @@ function collectDesign() {
         title: titleInput.value,
         subtitle: subtitleInput.value,
         subtitleCustom: state.subtitleCustom,
-        extra: extraInput.value,
+        extraTexts: state.extraTexts.map((t) => ({ text: t.text, x: t.x, y: t.y, vertical: !!t.vertical })),
         photo: { enabled: state.photo.enabled, side: state.photo.side, zoom: state.photo.zoom, ox: state.photo.ox, oy: state.photo.oy },
         font: currentFont(),
         showCoords: showCoordinates.checked,
@@ -1783,7 +1892,13 @@ function applyDesign(d) {
     setIf(roadWidthSelect, d.roadWidth);
     setIf(titleInput, d.title);
     setIf(subtitleInput, d.subtitle);
-    setIf(extraInput, d.extra);
+    if (Array.isArray(d.extraTexts)) {
+        state.extraTexts = d.extraTexts.map((t) => ({ text: String(t.text || ""), x: t.x, y: t.y, vertical: !!t.vertical }));
+    } else if (d.extra !== undefined) {
+        // Diseños de antes: un solo "texto extra"
+        const pos = d.textPos && d.textPos.extra ? d.textPos.extra : {};
+        state.extraTexts = [{ text: String(d.extra || ""), x: pos.x, y: pos.y, vertical: false }];
+    }
     if (d.photo) {
         Object.assign(state.photo, d.photo, { img: null, keepFraming: !!d.photo.enabled });
         photoEnabled.checked = !!d.photo.enabled;
@@ -2008,10 +2123,9 @@ async function buildPosterCanvas(dpi) {
     const texts = {
         title: textElements.title.hidden ? "" : textElements.title.textContent.trim(),
         subtitle: textElements.subtitle.hidden ? "" : textElements.subtitle.textContent.trim(),
-        extra: textElements.extra.hidden ? "" : textElements.extra.textContent.trim(),
         coords: textElements.coords.hidden ? "" : textElements.coords.textContent.trim()
     };
-    const textColors = { title: colors.text, subtitle: colors.coords, extra: colors.text, coords: colors.coords };
+    const textColors = { title: colors.text, subtitle: colors.coords, coords: colors.coords };
 
     for (const key in texts) {
         if (!texts[key]) continue;
@@ -2020,6 +2134,20 @@ async function buildPosterCanvas(dpi) {
         ctx.font = `${style.weight} ${B * style.size}px "${family}", sans-serif`;
         drawSpacedText(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing);
     }
+
+    // Textos libres (horizontales o verticales)
+    const extraStyle = TEXT_STYLES.extra;
+    ctx.fillStyle = colors.text;
+    ctx.font = `${extraStyle.weight} ${B * extraStyle.size}px "${family}", sans-serif`;
+    state.extraTexts.forEach(function (item) {
+        const text = (item.text || "").trim();
+        if (!text) return;
+        ctx.save();
+        ctx.translate(item.x * W, item.y * H);
+        if (item.vertical) ctx.rotate(-Math.PI / 2);
+        drawSpacedText(ctx, text, 0, 0, B * extraStyle.spacing);
+        ctx.restore();
+    });
 
     // 4. Crédito obligatorio de OpenStreetMap (solo mapa geográfico)
     if (state.mode === "geo") {
@@ -2313,7 +2441,8 @@ function orderSummaryItems() {
     items.push(["Lugar", state.place.name + (state.place.region ? ` (${state.place.region})` : "")]);
     if (state.mode === "star") items.push(["Momento", formatStarMoment()]);
     if (titleInput.value.trim()) items.push(["Título", titleInput.value.trim().toUpperCase()]);
-    if (extraInput.value.trim()) items.push(["Texto", extraInput.value.trim()]);
+    const freeTexts = state.extraTexts.map((t) => t.text.trim()).filter(Boolean);
+    if (freeTexts.length) items.push([freeTexts.length > 1 ? "Textos" : "Texto", freeTexts.join(" / ")]);
     items.push(["Tamaño", `${mm.label} · ${cm(mm.w)} × ${cm(mm.h)} cm`]);
     items.push(["Foto", state.photo.enabled ? "Sí" : "No"]);
     return items;
@@ -2439,7 +2568,7 @@ $("openGuide").addEventListener("click", function () {
     applyFont();
     updateTitle();
     updateSubtitle();
-    updateExtra();
+    buildExtraTexts();
     updateCoordinatesVisibility();
 
     state.mode = startMode;

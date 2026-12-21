@@ -670,7 +670,7 @@ input[type="range"] {
     color: #888888;
 }
 
-#posterExtra {
+.poster-extra {
     font-size: calc(var(--pb) * 0.026);
     font-weight: 400;
     letter-spacing: calc(var(--pb) * 0.002);
@@ -1497,4 +1497,81 @@ body.hide-poster:not(.admin) .poster {
 .sky-element > label:not(.checkbox) {
     margin: 0;
     font-size: 13px;
+}
+
+/* Textos libres */
+.poster-info .poster-extra.vertical {
+    transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.move-tip {
+    margin: -4px 0 14px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: var(--rosa-claro);
+    font-size: 12px;
+    line-height: 1.4;
+    color: #555555;
+}
+
+.move-tip b {
+    color: var(--rosa-oscuro);
+}
+
+.extra-list {
+    display: grid;
+    gap: 6px;
+}
+
+.extra-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.extra-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.extra-turn,
+.extra-remove {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--gris-borde);
+    border-radius: 8px;
+    background: #ffffff;
+    color: #777777;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.extra-turn:hover,
+.extra-remove:hover {
+    border-color: var(--rosa);
+    color: var(--rosa);
+}
+
+.extra-turn.active {
+    border-color: var(--rosa);
+    background: var(--rosa-claro);
+    color: var(--rosa);
+}
+
+.add-text-button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px;
+    border: 1px dashed var(--rosa);
+    background: transparent;
+    color: var(--rosa-oscuro);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.add-text-button:hover {
+    background: var(--rosa-claro);
 }
