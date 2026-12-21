@@ -2638,10 +2638,29 @@ let orderLink = null;
 
 async function prepareOrderLink() {
     orderLink = null;
+    let longLink;
     try {
-        orderLink = designBaseUrl() + "#" + await encodeDesignShort(collectDesign());
+        longLink = designBaseUrl() + "#" + await encodeDesignShort(collectDesign());
     } catch (error) {
-        orderLink = designUrl();
+        longLink = designUrl();
+    }
+    orderLink = longLink;
+    // Link corto con is.gd (gratis, sin cuenta). Si no responde a tiempo, queda el link largo.
+    const short = await shortenLink(longLink);
+    if (short && orderLink === longLink) orderLink = short;
+}
+
+async function shortenLink(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+        const response = await fetch("https://is.gd/create.php?format=json&url=" + encodeURIComponent(url), { signal: controller.signal });
+        const data = await response.json();
+        return data && data.shorturl ? data.shorturl : null;
+    } catch (error) {
+        return null;
+    } finally {
+        clearTimeout(timer);
     }
 }
 
@@ -2678,9 +2697,8 @@ orderButton.addEventListener("click", function () {
         .map(([k, v]) => `<li><b>${escapeHtml(k)}:</b> ${escapeHtml(v)}</li>`)
         .join("");
 
-    $("orderHelp").textContent = state.photo.enabled
-        ? "Se abre WhatsApp con tu diseño listo para enviar. Después mandá la foto en ese mismo chat, como documento para que no pierda calidad."
-        : "Se abre WhatsApp con tu diseño listo para enviar.";
+    $("orderHelp").textContent = "Se abre WhatsApp con tu diseño listo para enviar.";
+    $("orderPhotoReminder").hidden = !state.photo.enabled;
 
     const storeLink = SHOP.storeLinks[posterSizeSelect.value];
     const storeButton = $("orderStoreLink");
@@ -2702,7 +2720,7 @@ $("orderWhatsApp").addEventListener("click", function () {
     if (name) lines.push(`• Nombre: ${name}`);
     lines.push(`• Pedido: ${code}`);
     lines.push("", "Mi diseño:", orderLink || designUrl());
-    if (state.photo.enabled) lines.push("", "Te mando la foto en este chat 📷 (como documento, para que no pierda calidad)");
+    if (state.photo.enabled) lines.push("", "📷 Lleva foto: la envío a continuación como documento.");
 
     const text = encodeURIComponent(lines.join("\n"));
     const url = SHOP.whatsapp
