@@ -184,9 +184,13 @@
 
                 <h2>Ubicación</h2>
 
-                <label for="city">Ciudad o localidad</label>
+                <label for="city">Ciudad, localidad o dirección</label>
 
-                <input type="text" id="city" placeholder="Ej. Trelew">
+                <div class="search-box">
+                    <input type="text" id="city" placeholder="Ej. Trelew" autocomplete="off"
+                           role="combobox" aria-expanded="false" aria-controls="placeSuggestions" aria-autocomplete="list">
+                    <ul id="placeSuggestions" class="place-suggestions" role="listbox" hidden></ul>
+                </div>
 
                 <button type="button" id="searchButton" class="search-button">
                     Buscar lugar

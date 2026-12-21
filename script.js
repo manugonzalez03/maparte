@@ -842,15 +842,14 @@ async function searchPlace(query) {
     lastSearchTime = Date.now();
 
     const url =
-        "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=es&q=" +
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&accept-language=es&q=" +
         encodeURIComponent(query);
 
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error("Respuesta " + response.status);
     }
-    const data = await response.json();
-    return data.length ? data[0] : null;
+    return await response.json();
 }
 
 // Nombre limpio del lugar: "Municipio de Puerto Madryn" → "Puerto Madryn"
@@ -890,31 +889,175 @@ function setPlace(place, zoom) {
     scheduleSave();
 }
 
+/* ---------- Lista de sugerencias ----------
+   Mientras se escribe: Photon (servicio de OpenStreetMap pensado para
+   sugerencias). Al tocar "Buscar lugar" o Enter: Nominatim, que entiende
+   mejor nombres en castellano ("Nueva York") y direcciones. */
+
+const suggestionList = $("placeSuggestions");
+let suggestions = [];
+let activeSuggestion = -1;
+let suggestTimer = null;
+let suggestController = null;
+let closeTimer = null;
+
+function zoomForType(type) {
+    if (type === "house" || type === "street" || type === "building") return 16;
+    if (type === "district" || type === "locality" || type === "suburb" || type === "neighbourhood") return 14;
+    if (type === "county" || type === "state") return 9;
+    if (type === "country") return 5;
+    return 13;
+}
+
+function fromPhoton(feature) {
+    const p = feature.properties || {};
+    const [lng, lat] = feature.geometry.coordinates;
+    const isAddress = p.type === "house" || p.type === "street";
+    const street = p.street ? (p.street + (p.housenumber ? " " + p.housenumber : "")) : "";
+    const label = isAddress ? (street || p.name) : p.name;
+    const city = p.city || p.town || p.village || p.county;
+    const name = isAddress ? (city || p.name) : p.name;
+    const kind = p.type === "state" ? "Provincia o estado" : p.type === "country" ? "País" : "";
+    const detail = [kind, isAddress ? city : (p.city && p.city !== p.name ? p.city : ""), p.state, p.country]
+        .filter((x, i, a) => x && a.indexOf(x) === i && x !== label).join(", ");
+    return { lat, lng, name, region: [p.state, p.country].filter(Boolean).filter((x) => x !== name).join(", "), label, detail, zoom: zoomForType(p.type) };
+}
+
+function fromNominatim(place, query) {
+    const a = place.address || {};
+    const isAddress = !!a.road && (place.addresstype === "house" || place.addresstype === "building" || place.addresstype === "road" || a.house_number);
+    const name = placeNameFrom(place, query);
+    const label = isAddress ? (a.road + (a.house_number ? " " + a.house_number : "")) : name;
+    const kind = place.addresstype === "state" ? "Provincia o estado" : place.addresstype === "country" ? "País" : "";
+    const detail = [kind, isAddress ? name : "", a.state || a.region || a.county, a.country]
+        .filter((x, i, arr) => x && arr.indexOf(x) === i && x !== label).join(", ");
+    return {
+        lat: parseFloat(place.lat), lng: parseFloat(place.lon),
+        name, region: regionFrom(place), label, detail,
+        zoom: isAddress ? 16 : zoomForType(place.addresstype)
+    };
+}
+
+function closeSuggestions() {
+    suggestionList.hidden = true;
+    suggestionList.innerHTML = "";
+    cityInput.setAttribute("aria-expanded", "false");
+    suggestions = [];
+    activeSuggestion = -1;
+}
+
+function showSuggestions(list, emptyText) {
+    clearTimeout(closeTimer);
+    suggestionList.innerHTML = "";
+    suggestions = list;
+    activeSuggestion = -1;
+    if (!list.length) {
+        if (!emptyText) { closeSuggestions(); return; }
+        const li = document.createElement("li");
+        li.className = "suggestion-empty";
+        li.textContent = emptyText;
+        suggestionList.appendChild(li);
+    }
+    list.forEach(function (item, index) {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.className = "suggestion";
+        const strong = document.createElement("strong");
+        strong.textContent = item.label;
+        li.appendChild(strong);
+        if (item.detail) {
+            const small = document.createElement("span");
+            small.textContent = item.detail;
+            li.appendChild(small);
+        }
+        // pointerdown para que el toque no cierre la lista antes de elegir
+        li.addEventListener("pointerdown", function (event) {
+            event.preventDefault();
+            chooseSuggestion(index);
+        });
+        suggestionList.appendChild(li);
+    });
+    suggestionList.hidden = false;
+    cityInput.setAttribute("aria-expanded", "true");
+}
+
+function highlightSuggestion(index) {
+    const items = suggestionList.querySelectorAll(".suggestion");
+    if (!items.length) return;
+    activeSuggestion = (index + items.length) % items.length;
+    items.forEach((li, i) => li.classList.toggle("active", i === activeSuggestion));
+    items[activeSuggestion].scrollIntoView({ block: "nearest" });
+}
+
+function chooseSuggestion(index) {
+    const item = suggestions[index];
+    if (!item) return;
+    cityInput.value = item.detail ? item.label + ", " + item.detail : item.label;
+    closeSuggestions();
+    setPlace({ lat: item.lat, lng: item.lng, name: item.name, region: item.region }, item.zoom);
+}
+
+async function suggestPlaces(query) {
+    if (suggestController) suggestController.abort();
+    suggestController = new AbortController();
+    const center = state.place && state.place.lat ? state.place : { lat: -43.25, lng: -65.3 };
+    let url = "https://photon.komoot.io/api/?limit=6&q=" + encodeURIComponent(query) +
+        "&lat=" + center.lat.toFixed(3) + "&lon=" + center.lng.toFixed(3) + "&zoom=5&location_bias_scale=0.3";
+    // Sin números: solo ciudades, barrios, provincias y países. Con números: también direcciones
+    if (!/\d/.test(query)) {
+        ["city", "locality", "district", "county", "state", "country"].forEach((l) => { url += "&layer=" + l; });
+    }
+    try {
+        const response = await fetch(url, { signal: suggestController.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (cityInput.value.trim() !== query) return;
+        const seen = new Set();
+        const hasNumber = /\d/.test(query);
+        const list = (data.features || [])
+            .filter((f) => hasNumber || ["place", "boundary"].includes((f.properties || {}).osm_key))
+            .map(fromPhoton).filter(function (item) {
+            const key = item.label + "|" + item.detail;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+        showSuggestions(list);
+    } catch (error) { /* búsqueda cancelada o sin conexión: no se muestra nada */ }
+}
+
+cityInput.addEventListener("input", function () {
+    clearTimeout(suggestTimer);
+    const query = cityInput.value.trim();
+    if (query.length < 3) { closeSuggestions(); return; }
+    suggestTimer = setTimeout(() => suggestPlaces(query), 300);
+});
+
+cityInput.addEventListener("blur", () => { closeTimer = setTimeout(closeSuggestions, 150); });
+cityInput.addEventListener("focus", () => clearTimeout(closeTimer));
+
 searchButton.addEventListener("click", async function () {
     const query = cityInput.value.trim();
     if (!query || searchButton.disabled) return;
 
+    clearTimeout(suggestTimer);
+    if (suggestController) suggestController.abort();
     searchButton.disabled = true;
     searchButton.textContent = "Buscando…";
 
     try {
-        const place = await searchPlace(query);
-
-        if (!place) {
-            alert("No se encontró el lugar. Probá agregando la provincia o el país.");
-            return;
+        const results = await searchPlace(query);
+        const list = results.map((place) => fromNominatim(place, query));
+        if (list.length === 1) {
+            suggestions = list;
+            chooseSuggestion(0);
+        } else {
+            showSuggestions(list, "No encontramos ese lugar. Probá agregando la provincia o el país.");
+            cityInput.focus();
         }
-
-        setPlace({
-            lat: parseFloat(place.lat),
-            lng: parseFloat(place.lon),
-            name: placeNameFrom(place, query),
-            region: regionFrom(place)
-        }, 13);
-
     } catch (error) {
         console.error(error);
-        alert("No se pudo buscar el lugar. Revisá tu conexión e intentá de nuevo.");
+        showSuggestions([], "No se pudo buscar. Revisá tu conexión e intentá de nuevo.");
     } finally {
         searchButton.disabled = false;
         searchButton.textContent = "Buscar lugar";
@@ -922,8 +1065,14 @@ searchButton.addEventListener("click", async function () {
 });
 
 cityInput.addEventListener("keydown", function (event) {
-    if (event.key === "Enter") {
-        searchButton.click();
+    const open = !suggestionList.hidden && suggestions.length;
+    if (event.key === "ArrowDown" && open) { event.preventDefault(); highlightSuggestion(activeSuggestion + 1); }
+    else if (event.key === "ArrowUp" && open) { event.preventDefault(); highlightSuggestion(activeSuggestion - 1); }
+    else if (event.key === "Escape") { closeSuggestions(); }
+    else if (event.key === "Enter") {
+        event.preventDefault();
+        if (open && activeSuggestion >= 0) chooseSuggestion(activeSuggestion);
+        else searchButton.click();
     }
 });
 

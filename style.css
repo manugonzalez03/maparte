@@ -1196,3 +1196,56 @@ body.admin .admin-link {
 .custom-colors {
     margin-top: 12px;
 }
+
+/* Buscador con lista de lugares */
+.search-box {
+    position: relative;
+}
+
+.place-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.place-suggestions .suggestion {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 12px;
+    cursor: pointer;
+    line-height: 1.25;
+}
+
+.place-suggestions .suggestion strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333333;
+}
+
+.place-suggestions .suggestion span {
+    font-size: 12px;
+    color: #888888;
+}
+
+.place-suggestions .suggestion:hover,
+.place-suggestions .suggestion.active {
+    background: var(--rosa-claro);
+}
+
+.place-suggestions .suggestion-empty {
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #888888;
+}
