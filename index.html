@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;700&family=Josefin+Sans:wght@400;700&family=Cormorant+Garamond:wght@500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;700&family=Josefin+Sans:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Noto+Sans+Symbols&display=swap"
     >
 
     <link rel="stylesheet" href="style.css">
@@ -254,6 +254,8 @@
                     <h2 id="posterTitle" class="poster-text">TRELEW</h2>
 
                     <p id="posterSubtitle" class="poster-text">Chubut, Argentina</p>
+
+                    <div id="posterSigns" class="poster-text poster-signs" hidden></div>
 
                     <p id="coordinates" class="poster-text">43.2533° S · 65.3094° O</p>
 
@@ -514,6 +516,8 @@
                         <option value="Josefin Sans">Josefin Sans · elegante</option>
                         <option value="Playfair Display">Playfair Display · clásica</option>
                         <option value="Cormorant Garamond">Cormorant Garamond · romántica</option>
+                        <option value="Great Vibes">Great Vibes · cursiva elegante</option>
+                        <option value="Dancing Script">Dancing Script · cursiva manuscrita</option>
                     </select>
 
                     <div class="color-grid">
@@ -538,6 +542,29 @@
                     <button type="button" id="resetTextPosition" class="reset-position-button">
                         Restablecer posiciones
                     </button>
+
+                </section>
+
+                <!-- =========================
+                     SIGNOS (solo mapa estelar)
+                ========================== -->
+
+                <section class="control-section star-only" hidden>
+
+                    <h2>Tus signos</h2>
+
+                    <p class="drag-help top-help">Elegí los que quieras sumar a la lámina. Aparecen juntos y se pueden mover.</p>
+
+                    <div class="sign-selects">
+                        <label for="sign-sun"><span class="sign-label-icon">☉</span> Signo solar</label>
+                        <select id="sign-sun" class="custom-select"></select>
+
+                        <label for="sign-asc"><span class="sign-label-icon">↑</span> Ascendente</label>
+                        <select id="sign-asc" class="custom-select"></select>
+
+                        <label for="sign-moon"><span class="sign-label-icon">☽</span> Signo lunar</label>
+                        <select id="sign-moon" class="custom-select"></select>
+                    </div>
 
                 </section>
 
@@ -694,7 +721,7 @@
                 </li>
                 <li>
                     <span class="welcome-icon">✏️</span>
-                    <div><b>Escribí los textos.</b> En la pestaña <em>Texto</em> cambiás el título, el subtítulo, una frase y la tipografía. Los textos también se pueden arrastrar sobre la lámina.</div>
+                    <div><b>Escribí los textos.</b> En la pestaña <em>Texto</em> cambiás el título, el subtítulo, una frase y la tipografía. Los textos también se pueden arrastrar sobre la lámina. En el estelar podés sumar tu signo solar, ascendente y lunar.</div>
                 </li>
                 <li>
                     <span class="welcome-icon">📏</span>

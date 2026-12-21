@@ -103,7 +103,8 @@ const DEFAULT_TEXT_LAYOUT = {
     title:    { x: 0.5, top: 0.085 },
     subtitle: { x: 0.5, top: 0.145 },
     extra:    { x: 0.5, bottom: 0.135 },
-    coords:   { x: 0.5, bottom: 0.09 }
+    coords:   { x: 0.5, bottom: 0.09 },
+    signs:    { x: 0.5, top: 0.215 }
 };
 
 const CREDIT_TEXT = "© OpenStreetMap contributors · © OpenMapTiles";
@@ -196,6 +197,7 @@ const markerPath = $("markerPath");
 const credit = $("credit");
 
 const textElements = {
+    signs: $("posterSigns"),
     title: $("posterTitle"),
     subtitle: $("posterSubtitle"),
     coords: $("coordinates")
@@ -232,6 +234,7 @@ const state = {
     timeZone: null,
     marker: { type: "none", lat: -43.2533, lng: -65.3094 },
     extraTexts: [{ text: "", vertical: false }],   // textos libres
+    signs: { sun: "", asc: "", moon: "" },          // signos del mapa estelar
     textPos: null,                       // se calcula al iniciar
     palette: { geo: "blanco", star: "blanco" },
     customColors: { geo: null, star: null },
@@ -296,6 +299,23 @@ function getPosterMm() {
 
 function currentFont() {
     return fontSelect.value || "Poppins";
+}
+
+// Tipografías cursivas: sin mayúsculas forzadas ni separación entre letras (cortan el trazo)
+const SCRIPT_FONTS = new Set(["Great Vibes", "Dancing Script"]);
+
+function isScriptFont() {
+    return SCRIPT_FONTS.has(currentFont());
+}
+
+function textStyle(key) {
+    const base = TEXT_STYLES[key];
+    if (!isScriptFont() || key === "coords") return base;
+    return { size: base.size * (key === "title" ? 1.35 : 1.2), spacing: 0, weight: 400 };
+}
+
+function textFamily(key) {
+    return key === "coords" && isScriptFont() ? "Poppins" : currentFont();
 }
 
 function todayString() {
@@ -771,6 +791,7 @@ function applyPalette(name) {
 
 function applyColors() {
     const colors = getColors();
+    textElements.signs.style.color = colors.text;
 
     poster.style.backgroundColor = colors.background;
     textElements.title.style.color = colors.text;
@@ -1083,7 +1104,7 @@ cityInput.addEventListener("keydown", function (event) {
 ========================= */
 
 function updateTitle() {
-    textElements.title.textContent = titleInput.value.toUpperCase();
+    textElements.title.textContent = isScriptFont() ? titleInput.value : titleInput.value.toUpperCase();
 }
 
 function updateSubtitle() {
@@ -1114,6 +1135,8 @@ function updateCoordinatesVisibility() {
 
 function applyFont() {
     poster.style.setProperty("--font", `"${currentFont()}"`);
+    poster.classList.toggle("script-font", isScriptFont());
+    updateTitle();
     requestSkyDraw();
 }
 
@@ -1216,6 +1239,141 @@ for (const key in textElements) {
     makeDraggable(textElements[key], () => state.textPos[key], (p) => { state.textPos[key] = p; });
 }
 resetTextPosition.addEventListener("click", resetTextPositions);
+
+
+/* =========================
+   SIGNOS (mapa estelar)
+   Sol, ascendente y luna, cada uno con su ícono arriba
+   y el símbolo del signo abajo. Se arrastran como un grupo.
+========================= */
+
+// Símbolos Unicode del zodíaco (U+2648 a U+2653). "\uFE0E" pide la versión de texto, no el emoji.
+const ZODIAC = {
+    aries:       { name: "Aries",       glyph: "\u2648" },
+    tauro:       { name: "Tauro",       glyph: "\u2649" },
+    geminis:     { name: "Géminis",     glyph: "\u264A" },
+    cancer:      { name: "Cáncer",      glyph: "\u264B" },
+    leo:         { name: "Leo",         glyph: "\u264C" },
+    virgo:       { name: "Virgo",       glyph: "\u264D" },
+    libra:       { name: "Libra",       glyph: "\u264E" },
+    escorpio:    { name: "Escorpio",    glyph: "\u264F" },
+    sagitario:   { name: "Sagitario",   glyph: "\u2650" },
+    capricornio: { name: "Capricornio", glyph: "\u2651" },
+    acuario:     { name: "Acuario",     glyph: "\u2652" },
+    piscis:      { name: "Piscis",      glyph: "\u2653" }
+};
+const VS_TEXT = "\uFE0E";
+const SIGN_FONT = "Noto Sans Symbols";
+
+// Íconos dibujados en una caja de 24 × 24 (iguales en la vista previa y en el archivo)
+const SIGN_ICONS = {
+    sun:  { label: "Sol",        stroke: "M12 4a8 8 0 1 0 0.001 0Z", fill: "M12 10.2a1.8 1.8 0 1 0 0.001 0Z" },
+    asc:  { label: "Ascendente", stroke: "M12 21V4M6 10l6-6 6 6" },
+    moon: { label: "Luna",       fill: "M15 3a9 9 0 1 0 6.3 15.4A7.3 7.3 0 0 1 15 3Z" }
+};
+const SIGN_ORDER = ["sun", "asc", "moon"];
+
+const SIGN_STYLE = { icon: 0.03, glyph: 0.042, gap: 0.012, column: 0.085 };   // × B
+
+function activeSigns() {
+    return SIGN_ORDER.filter((k) => ZODIAC[state.signs[k]]);
+}
+
+function signIconSvg(key) {
+    const icon = SIGN_ICONS[key];
+    let inner = "";
+    if (icon.stroke) inner += `<path d="${icon.stroke}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (icon.fill) inner += `<path d="${icon.fill}" fill="currentColor"/>`;
+    return `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+}
+
+function updateSigns() {
+    const el = textElements.signs;
+    const list = activeSigns();
+    el.hidden = state.mode !== "star" || !list.length;
+    el.innerHTML = "";
+    list.forEach(function (key) {
+        const col = document.createElement("span");
+        col.className = "sign-col";
+        col.title = SIGN_ICONS[key].label + ": " + ZODIAC[state.signs[key]].name;
+        col.innerHTML = signIconSvg(key);
+        const glyph = document.createElement("span");
+        glyph.className = "sign-glyph";
+        glyph.textContent = ZODIAC[state.signs[key]].glyph + VS_TEXT;
+        col.appendChild(glyph);
+        el.appendChild(col);
+    });
+    if (state.textPos) placeTexts();
+}
+
+function signsSummary() {
+    if (state.mode !== "star") return "";
+    return activeSigns().map((k) => `${SIGN_ICONS[k].label} ${ZODIAC[state.signs[k]].name}`).join(" · ");
+}
+
+async function loadSignFont(B) {
+    const glyphs = activeSigns().map((k) => ZODIAC[state.signs[k]].glyph).join("");
+    if (!glyphs) return;
+    try {
+        await document.fonts.load(`400 ${Math.round(B * SIGN_STYLE.glyph)}px "${SIGN_FONT}"`, glyphs);
+    } catch (error) { /* se usa la fuente del sistema */ }
+}
+
+function drawSigns(ctx, cx, cy, B, color) {
+    const list = activeSigns();
+    if (!list.length) return;
+    const icon = B * SIGN_STYLE.icon;
+    const glyphSize = B * SIGN_STYLE.glyph;
+    const gap = B * SIGN_STYLE.gap;
+    const col = B * SIGN_STYLE.column;
+    const totalH = icon + gap + glyphSize;
+    const top = cy - totalH / 2;
+    const startX = cx - (col * (list.length - 1)) / 2;
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    list.forEach(function (key, i) {
+        const x = startX + i * col;
+        // Ícono
+        const spec = SIGN_ICONS[key];
+        ctx.save();
+        ctx.translate(x - icon / 2, top);
+        ctx.scale(icon / 24, icon / 24);
+        ctx.lineWidth = 1.7;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (spec.stroke) ctx.stroke(new Path2D(spec.stroke));
+        if (spec.fill) ctx.fill(new Path2D(spec.fill));
+        ctx.restore();
+        // Signo
+        ctx.font = `400 ${glyphSize}px "${SIGN_FONT}", "Segoe UI Symbol", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ZODIAC[state.signs[key]].glyph + VS_TEXT, x, top + icon + gap + glyphSize / 2);
+    });
+    ctx.restore();
+}
+
+// Selectores del panel
+(function setupSignSelects() {
+    SIGN_ORDER.forEach(function (key) {
+        const select = $("sign-" + key);
+        select.add(new Option("—", ""));
+        Object.keys(ZODIAC).forEach(function (z) {
+            select.add(new Option(`${ZODIAC[z].glyph}${VS_TEXT}  ${ZODIAC[z].name}`, z));
+        });
+        select.addEventListener("change", function () {
+            state.signs[key] = select.value;
+            updateSigns();
+            scheduleSave();
+        });
+    });
+})();
+
+function syncSignSelects() {
+    SIGN_ORDER.forEach((key) => { $("sign-" + key).value = state.signs[key] || ""; });
+}
 
 
 /* =========================
@@ -1716,6 +1874,7 @@ function setMode(mode, initial = false) {
 
     document.querySelectorAll(".geo-only").forEach((el) => { el.hidden = mode !== "geo"; });
     document.querySelectorAll(".star-only").forEach((el) => { el.hidden = mode !== "star"; });
+    updateSigns();
     mapFrame.hidden = mode !== "geo";
     sky.hidden = mode !== "star";
     credit.hidden = mode !== "geo";
@@ -1865,7 +2024,8 @@ function collectDesign() {
         format: exportFormat.value,
         starDate: starDate.value,
         starTime: starTime.value,
-        sky: { lines: showConstellations.checked, names: showConstellationNames.checked, grid: showGrid.checked }
+        sky: { lines: showConstellations.checked, names: showConstellationNames.checked, grid: showGrid.checked },
+        signs: state.signs
     };
 }
 
@@ -1913,6 +2073,9 @@ function applyDesign(d) {
     setIf(exportFormat, d.format);
     setIf(starDate, d.starDate);
     setIf(starTime, d.starTime);
+    if (d.signs) {
+        state.signs = Object.assign({ sun: "", asc: "", moon: "" }, d.signs);
+    }
     if (d.sky) {
         checkIf(showConstellations, d.sky.lines);
         checkIf(showConstellationNames, d.sky.names);
@@ -2080,6 +2243,7 @@ async function buildPosterCanvas(dpi) {
     }
 
     await loadFonts(B);
+    await loadSignFont(B);
 
     // 1. Fondo
     ctx.fillStyle = colors.background;
@@ -2129,14 +2293,19 @@ async function buildPosterCanvas(dpi) {
 
     for (const key in texts) {
         if (!texts[key]) continue;
-        const style = TEXT_STYLES[key];
+        const style = textStyle(key);
         ctx.fillStyle = textColors[key];
-        ctx.font = `${style.weight} ${B * style.size}px "${family}", sans-serif`;
+        ctx.font = `${style.weight} ${B * style.size}px "${textFamily(key)}", sans-serif`;
         drawSpacedText(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing);
     }
 
+    // Signos (sol, ascendente, luna)
+    if (state.mode === "star") {
+        drawSigns(ctx, state.textPos.signs.x * W, state.textPos.signs.y * H, B, colors.text);
+    }
+
     // Textos libres (horizontales o verticales)
-    const extraStyle = TEXT_STYLES.extra;
+    const extraStyle = textStyle("extra");
     ctx.fillStyle = colors.text;
     ctx.font = `${extraStyle.weight} ${B * extraStyle.size}px "${family}", sans-serif`;
     state.extraTexts.forEach(function (item) {
@@ -2443,6 +2612,8 @@ function orderSummaryItems() {
     if (titleInput.value.trim()) items.push(["Título", titleInput.value.trim().toUpperCase()]);
     const freeTexts = state.extraTexts.map((t) => t.text.trim()).filter(Boolean);
     if (freeTexts.length) items.push([freeTexts.length > 1 ? "Textos" : "Texto", freeTexts.join(" / ")]);
+    const signsText = signsSummary();
+    if (signsText) items.push(["Signos", signsText]);
     items.push(["Tamaño", `${mm.label} · ${cm(mm.w)} × ${cm(mm.h)} cm`]);
     items.push(["Foto", state.photo.enabled ? "Sí" : "No"]);
     return items;
@@ -2569,6 +2740,8 @@ $("openGuide").addEventListener("click", function () {
     updateTitle();
     updateSubtitle();
     buildExtraTexts();
+    syncSignSelects();
+    updateSigns();
     updateCoordinatesVisibility();
 
     state.mode = startMode;

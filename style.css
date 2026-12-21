@@ -1575,3 +1575,93 @@ body.hide-poster:not(.admin) .poster {
 .add-text-button:hover {
     background: var(--rosa-claro);
 }
+
+/* Tipografías cursivas: más grandes, sin separación entre letras */
+.poster.script-font #posterTitle {
+    font-size: calc(var(--pb) * 0.064 * 1.35);
+    font-weight: 400;
+    letter-spacing: 0;
+    padding-left: 0;
+}
+
+.poster.script-font #posterSubtitle {
+    font-size: calc(var(--pb) * 0.028 * 1.2);
+}
+
+.poster.script-font #posterSubtitle,
+.poster.script-font .poster-extra {
+    font-weight: 400;
+    letter-spacing: 0;
+    padding-left: 0;
+}
+
+.poster.script-font #coordinates {
+    font-family: "Poppins", sans-serif;
+}
+
+.poster.script-font .poster-extra {
+    font-size: calc(var(--pb) * 0.026 * 1.2);
+}
+
+/* Signos del mapa estelar */
+.poster-info .poster-signs {
+    position: absolute;
+    margin: 0;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+    user-select: none;
+    display: flex;
+    gap: calc(var(--pb) * (0.085 - 0.042));
+    align-items: flex-start;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.poster-signs .sign-col {
+    width: calc(var(--pb) * 0.042);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--pb) * 0.012);
+}
+
+.poster-signs svg {
+    width: calc(var(--pb) * 0.03);
+    height: calc(var(--pb) * 0.03);
+    display: block;
+}
+
+.poster-signs .sign-glyph {
+    font-family: "Noto Sans Symbols", "Segoe UI Symbol", sans-serif;
+    font-size: calc(var(--pb) * 0.042);
+    line-height: 1;
+}
+
+.sign-selects {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 10px;
+    align-items: center;
+}
+
+.sign-selects label {
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.sign-selects select {
+    margin: 0;
+}
+
+.sign-label-icon {
+    display: inline-block;
+    width: 16px;
+    text-align: center;
+    color: var(--rosa);
+    font-family: "Noto Sans Symbols", "Segoe UI Symbol", sans-serif;
+}
+
+.poster-info .poster-signs[hidden] {
+    display: none;
+}
