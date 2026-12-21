@@ -206,7 +206,7 @@ const Sky = (function () {
         if (opts.showNames) {
             const size = B * 0.0115;
             ctx.font = `500 ${size}px ${opts.font || "Poppins"}, sans-serif`;
-            ctx.fillStyle = opts.colors.lines;
+            ctx.fillStyle = opts.colors.names || opts.colors.lines;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.globalAlpha = 0.9;

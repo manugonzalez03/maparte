@@ -63,15 +63,15 @@ const PALETTES = {
         negro:  { name: "Negra",  background: "#111111", terrain: "#111111", water: "#2E2E2E", road: "#F2F2F2", text: "#FFFFFF", coords: "#A0A0A0" }
     },
     star: {
-        blanco: { name: "Blanca", background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
-        negro:  { name: "Negra",  background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" }
+        blanco: { name: "Blanca", background: "#FFFFFF", sky: "#FFFFFF", stars: "#1A1A1A", lines: "#4A4A4A", names: "#4A4A4A", text: "#1A1A1A", coords: "#777777" },
+        negro:  { name: "Negra",  background: "#111111", sky: "#111111", stars: "#FFFFFF", lines: "#BDBDBD", names: "#BDBDBD", text: "#FFFFFF", coords: "#A0A0A0" }
     }
 };
 
 // Punto de partida al elegir "Personalizada" por primera vez (los colores de Maparte)
 const CUSTOM_START = {
     geo:  { background: "#FFF9FB", terrain: "#E8E8E8", water: "#A9DDD6", road: "#D982A6", text: "#333333", coords: "#888888" },
-    star: { background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", text: "#333333", coords: "#888888" }
+    star: { background: "#FFF9FB", sky: "#1E2240", stars: "#FFFFFF", lines: "#D982A6", names: "#D982A6", text: "#333333", coords: "#888888" }
 };
 
 // Colores que comparten los dos modos (cada modo guarda los suyos)
@@ -168,6 +168,7 @@ const colorInputs = {
     sky: $("skyColor"),
     stars: $("starColor"),
     lines: $("lineColor"),
+    names: $("nameColor"),
     text: $("textColor"),
     coords: $("coordinatesColor")
 };
@@ -1468,7 +1469,7 @@ function skyOptions() {
         date: Sky.localToDate(starDate.value || todayString(), starTime.value, state.timeZone),
         // El corazón y las mitades se recortan afuera: el cielo se dibuja completo
         shape: state.shape === "circle" ? "circle" : "square",
-        colors: { sky: colors.sky, stars: colors.stars, lines: colors.lines },
+        colors: { sky: colors.sky, stars: colors.stars, lines: colors.lines, names: colors.names },
         showLines: showConstellations.checked,
         showNames: showConstellationNames.checked,
         showGrid: showGrid.checked,
@@ -1775,6 +1776,8 @@ function applyDesign(d) {
         for (const key in d.colors) {
             if (colorInputs[key]) colorInputs[key].value = d.colors[key];
         }
+        // Diseños de antes: los nombres usaban el color de las líneas
+        if (!d.colors.names && d.colors.lines) colorInputs.names.value = d.colors.lines;
     }
     setIf(markerColorInput, d.markerColor);
     setIf(roadWidthSelect, d.roadWidth);
