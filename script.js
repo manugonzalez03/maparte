@@ -309,6 +309,17 @@ function isScriptFont() {
     return SCRIPT_FONTS.has(currentFont());
 }
 
+// "puerto madryn" → "Puerto Madryn"
+function capitalizeWords(text) {
+    return String(text).toLowerCase().replace(/(^|[\s\-'’(])(\p{L})/gu, (m, sep, letter) => sep + letter.toUpperCase());
+}
+
+// Título automático (el nombre del lugar): en mayúsculas con las tipografías comunes,
+// solo con la primera letra en mayúscula con las cursivas
+function autoTitle(name) {
+    return isScriptFont() ? capitalizeWords(name) : String(name).toUpperCase();
+}
+
 function textStyle(key) {
     const base = TEXT_STYLES[key];
     if (!isScriptFont() || key === "coords") return base;
@@ -902,7 +913,7 @@ function setPlace(place, zoom) {
     // El título cambia solo si era el nombre del lugar anterior (no pisa "ANA & JUAN")
     const currentTitle = titleInput.value.trim().toUpperCase();
     if (!currentTitle || currentTitle === (previousName || "").toUpperCase()) {
-        titleInput.value = place.name.toUpperCase();
+        titleInput.value = autoTitle(place.name);
         updateTitle();
     }
     refreshAutoSubtitle();
@@ -1105,7 +1116,8 @@ cityInput.addEventListener("keydown", function (event) {
 ========================= */
 
 function updateTitle() {
-    textElements.title.textContent = isScriptFont() ? titleInput.value : titleInput.value.toUpperCase();
+    // El título se muestra tal cual lo escribe la persona
+    textElements.title.textContent = titleInput.value;
 }
 
 function updateSubtitle() {
@@ -1149,7 +1161,15 @@ subtitleInput.addEventListener("input", function () {
 });
 
 showCoordinates.addEventListener("change", updateCoordinatesVisibility);
-fontSelect.addEventListener("change", applyFont);
+fontSelect.addEventListener("change", function () {
+    // Si el título sigue siendo el nombre del lugar, se acomoda a la tipografía nueva
+    const current = titleInput.value.trim();
+    if (current && state.place && current.toUpperCase() === String(state.place.name).toUpperCase()) {
+        titleInput.value = autoTitle(state.place.name);
+    }
+    applyFont();
+    scheduleSave();
+});
 
 
 /* =========================
@@ -2032,6 +2052,7 @@ function collectDesign() {
         colors: colors,
         roadWidth: roadWidthSelect.value,
         title: titleInput.value,
+        titleFree: true,
         subtitle: subtitleInput.value,
         subtitleCustom: state.subtitleCustom,
         extraTexts: state.extraTexts.map((t) => ({ text: t.text, x: t.x, y: t.y, vertical: !!t.vertical })),
@@ -2072,6 +2093,8 @@ function applyDesign(d) {
     setIf(markerColorInput, d.markerColor);
     setIf(roadWidthSelect, d.roadWidth);
     setIf(titleInput, d.title);
+    // Diseños de antes: el título se mostraba siempre en mayúsculas
+    if (!d.titleFree && d.title && !SCRIPT_FONTS.has(d.font)) titleInput.value = d.title.toUpperCase();
     setIf(subtitleInput, d.subtitle);
     if (Array.isArray(d.extraTexts)) {
         state.extraTexts = d.extraTexts.map((t) => ({ text: String(t.text || ""), x: t.x, y: t.y, vertical: !!t.vertical }));
@@ -2630,7 +2653,7 @@ function orderSummaryItems() {
     ];
     items.push(["Lugar", state.place.name + (state.place.region ? ` (${state.place.region})` : "")]);
     if (state.mode === "star") items.push(["Momento", formatStarMoment()]);
-    if (titleInput.value.trim()) items.push(["Título", titleInput.value.trim().toUpperCase()]);
+    if (titleInput.value.trim()) items.push(["Título", titleInput.value.trim()]);
     const freeTexts = state.extraTexts.map((t) => t.text.trim()).filter(Boolean);
     if (freeTexts.length) items.push([freeTexts.length > 1 ? "Textos" : "Texto", freeTexts.join(" / ")]);
     const signsText = signsSummary();
@@ -2742,7 +2765,7 @@ $("openGuide").addEventListener("click", function () {
         startMode = applyDesign(savedDesign);
     } else {
         if (modeParam === "estelar") startMode = "star";
-        titleInput.value = state.place.name.toUpperCase();
+        titleInput.value = autoTitle(state.place.name);
         subtitleInput.value = state.place.region;
     }
 
