@@ -968,6 +968,10 @@ body.admin .watermark {
     font-size: 11px;
 }
 
+.admin-link[hidden] {
+    display: none;
+}
+
 .admin-link:hover {
     color: var(--rosa);
 }

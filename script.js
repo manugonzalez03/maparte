@@ -2647,7 +2647,9 @@ function setAdmin(on) {
     document.body.classList.toggle("admin", on);
     generateButton.hidden = !on;
     orderButton.hidden = on;
-    adminLink.textContent = on ? "Salir del acceso Maparte" : "Acceso Maparte";
+    // El botón solo aparece con el acceso activo, para poder salir
+    adminLink.hidden = !on;
+    adminLink.textContent = "Salir del acceso Maparte";
     try {
         if (on) localStorage.setItem(ADMIN_KEY, ADMIN_HASH);
         else localStorage.removeItem(ADMIN_KEY);
@@ -2663,9 +2665,7 @@ adminLink.addEventListener("click", function () {
     askAdminPassword();
 });
 
-// El acceso no se ve para el público. Se abre con:
-//  · el link secreto  …/maparte/?acceso
-//  · 5 toques seguidos sobre el logo
+// El acceso no se ve para el público. Se abre solo con el link secreto …/maparte/?acceso
 async function askAdminPassword() {
     const password = prompt("Clave de Maparte:");
     if (!password) return;
@@ -2682,20 +2682,6 @@ async function askAdminPassword() {
 }
 
 (function secretAccess() {
-    let taps = 0;
-    let timer = null;
-    const logo = document.querySelector(".header .logo");
-    if (logo) {
-        logo.addEventListener("click", function () {
-            taps += 1;
-            clearTimeout(timer);
-            timer = setTimeout(() => { taps = 0; }, 1500);
-            if (taps >= 5) {
-                taps = 0;
-                if (!document.body.classList.contains("admin")) askAdminPassword();
-            }
-        });
-    }
     if (new URLSearchParams(location.search).has("acceso")) {
         // Se quita "?acceso" de la dirección para que no quede en links compartidos
         const clean = location.pathname + location.hash;
