@@ -582,6 +582,46 @@
 
                     </div>
 
+                    <label class="spaced-label">Efectos del texto</label>
+                    <div class="fx-block">
+
+                        <label class="checkbox fx-check">
+                            <input type="checkbox" id="fxOutlineOn">
+                            <span>Contorno</span>
+                            <input type="color" id="fxOutlineColor" value="#FFFFFF" aria-label="Color del contorno">
+                        </label>
+                        <div class="fx-options" id="fxOutlineOptions" hidden>
+                            <label for="fxOutlineWidth">Grosor</label>
+                            <select id="fxOutlineWidth" class="custom-select">
+                                <option value="fino">Fino</option>
+                                <option value="normal" selected>Normal</option>
+                                <option value="grueso">Grueso</option>
+                            </select>
+                            <label for="fxOutlineAlpha">Transparencia <span id="fxOutlineAlphaValue">0%</span></label>
+                            <input type="range" id="fxOutlineAlpha" min="0" max="90" step="5" value="0">
+                        </div>
+
+                        <label class="checkbox fx-check">
+                            <input type="checkbox" id="fxBgOn">
+                            <span>Fondo detrás del texto</span>
+                            <input type="color" id="fxBgColor" value="#FFFFFF" aria-label="Color del fondo del texto">
+                        </label>
+                        <div class="fx-options" id="fxBgOptions" hidden>
+                            <label for="fxBgAlpha">Transparencia <span id="fxBgAlphaValue">30%</span></label>
+                            <input type="range" id="fxBgAlpha" min="0" max="90" step="5" value="30">
+                        </div>
+
+                        <div id="fxApplyRow" hidden>
+                            <label for="fxApply">Aplicar a</label>
+                            <select id="fxApply" class="custom-select">
+                                <option value="todos">Todos los textos</option>
+                                <option value="titulo">Solo el título</option>
+                            </select>
+                        </div>
+
+                        <p class="drag-help">Sirven para que el texto se lea bien arriba del mapa.</p>
+                    </div>
+
                     <button type="button" id="resetTextPosition" class="reset-position-button">
                         Restablecer posiciones
                     </button>

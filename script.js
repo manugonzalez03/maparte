@@ -235,6 +235,12 @@ const state = {
     timeZone: null,
     marker: { type: "none", lat: -43.2533, lng: -65.3094 },
     extraTexts: [{ text: "", vertical: false }],   // textos libres
+    // Efectos del texto: contorno y fondo, con transparencia (alpha 0 a 1)
+    textFx: {
+        outline: { on: false, color: "#FFFFFF", width: "normal", alpha: 1 },
+        bg: { on: false, color: "#FFFFFF", alpha: 0.7 },
+        apply: "todos"
+    },
     signs: { sun: "", asc: "", moon: "", weight: "normal" },          // signos del mapa estelar
     textPos: null,                       // se calcula al iniciar
     palette: { geo: "blanco", star: "blanco" },
@@ -791,6 +797,126 @@ document.querySelectorAll("[data-style]").forEach(function (btn) {
         scheduleSave();
     });
 });
+
+/* ---------- Efectos del texto ---------- */
+
+// Grosor del contorno y relleno del fondo, en proporción al tamaño de la letra
+const FX_OUTLINE_EM = { fino: 0.035, normal: 0.07, grueso: 0.12 };
+const FX_BG_PAD = { x: 0.3, y: 0.3, radius: 0.3 };
+
+function fxRgba(hex, alpha) {
+    const v = parseInt(hex.slice(1), 16);
+    return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${alpha})`;
+}
+
+function fxTargets() {
+    return state.textFx.apply === "titulo" ? ["title"] : ["title", "subtitle", "coords", "extra"];
+}
+
+function applyTextFx() {
+    const fx = state.textFx;
+    const targets = fxTargets();
+    const elements = [["title", textElements.title], ["subtitle", textElements.subtitle], ["coords", textElements.coords]]
+        .concat(extraElements.map((el) => ["extra", el]));
+    elements.forEach(function ([key, el]) {
+        const on = targets.includes(key);
+        if (on && fx.outline.on) {
+            el.classList.add("has-fx-outline");
+            el.style.webkitTextStroke = `${FX_OUTLINE_EM[fx.outline.width] * 2}em ${fxRgba(fx.outline.color, fx.outline.alpha)}`;
+        } else {
+            el.classList.remove("has-fx-outline");
+            el.style.webkitTextStroke = "";
+        }
+        if (on && fx.bg.on) {
+            const color = fxRgba(fx.bg.color, fx.bg.alpha);
+            el.style.backgroundColor = color;
+            // La sombra sin desenfoque agranda el fondo sin mover el texto de lugar
+            el.style.boxShadow = `0 0 0 ${FX_BG_PAD.y}em ${color}`;
+            el.style.borderRadius = `${FX_BG_PAD.radius * 0.5}em`;
+        } else {
+            el.style.backgroundColor = "";
+            el.style.boxShadow = "";
+            el.style.borderRadius = "";
+        }
+    });
+}
+
+// Dibuja un texto con sus efectos en la lámina final (mismo cálculo que la vista previa)
+function drawTextWithFx(ctx, text, cx, cy, spacing, fontPx, color, withFx) {
+    const fx = state.textFx;
+    if (withFx && fx.bg.on) {
+        let width;
+        if (spacing) {
+            const chars = Array.from(text);
+            width = chars.reduce((a, c) => a + ctx.measureText(c).width, 0) + spacing * Math.max(chars.length - 1, 0);
+        } else {
+            width = ctx.measureText(text).width;
+        }
+        const h = fontPx * 1.15 + fontPx * FX_BG_PAD.y * 2;
+        const w = width + fontPx * FX_BG_PAD.x * 2;
+        ctx.save();
+        ctx.fillStyle = fxRgba(fx.bg.color, fx.bg.alpha);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx - w / 2, cy - h / 2, w, h, fontPx * FX_BG_PAD.radius);
+        else ctx.rect(cx - w / 2, cy - h / 2, w, h);
+        ctx.fill();
+        ctx.restore();
+    }
+    if (withFx && fx.outline.on) {
+        ctx.save();
+        ctx.strokeStyle = fxRgba(fx.outline.color, fx.outline.alpha);
+        ctx.lineWidth = fontPx * FX_OUTLINE_EM[fx.outline.width] * 2;
+        ctx.lineJoin = "round";
+        ctx.miterLimit = 2;
+        drawSpacedText(ctx, text, cx, cy, spacing, true);
+        ctx.restore();
+    }
+    ctx.fillStyle = color;
+    drawSpacedText(ctx, text, cx, cy, spacing);
+}
+
+function setupTextFx() {
+    const els = {
+        outlineOn: $("fxOutlineOn"), outlineColor: $("fxOutlineColor"), outlineWidth: $("fxOutlineWidth"), outlineAlpha: $("fxOutlineAlpha"),
+        bgOn: $("fxBgOn"), bgColor: $("fxBgColor"), bgAlpha: $("fxBgAlpha"), apply: $("fxApply")
+    };
+    function syncUi() {
+        const fx = state.textFx;
+        els.outlineOn.checked = fx.outline.on;
+        els.outlineColor.value = fx.outline.color;
+        els.outlineWidth.value = fx.outline.width;
+        els.outlineAlpha.value = Math.round((1 - fx.outline.alpha) * 100);
+        els.bgOn.checked = fx.bg.on;
+        els.bgColor.value = fx.bg.color;
+        els.bgAlpha.value = Math.round((1 - fx.bg.alpha) * 100);
+        els.apply.value = fx.apply;
+        $("fxOutlineAlphaValue").textContent = els.outlineAlpha.value + "%";
+        $("fxBgAlphaValue").textContent = els.bgAlpha.value + "%";
+        $("fxOutlineOptions").hidden = !fx.outline.on;
+        $("fxBgOptions").hidden = !fx.bg.on;
+        $("fxApplyRow").hidden = !(fx.outline.on || fx.bg.on);
+    }
+    function read() {
+        const fx = state.textFx;
+        fx.outline.on = els.outlineOn.checked;
+        fx.outline.color = els.outlineColor.value;
+        fx.outline.width = els.outlineWidth.value;
+        fx.outline.alpha = 1 - els.outlineAlpha.value / 100;
+        fx.bg.on = els.bgOn.checked;
+        fx.bg.color = els.bgColor.value;
+        fx.bg.alpha = 1 - els.bgAlpha.value / 100;
+        fx.apply = els.apply.value;
+        syncUi();
+        applyTextFx();
+        scheduleSave();
+    }
+    Object.values(els).forEach((el) => el.addEventListener("input", read));
+    Object.values(els).forEach((el) => el.addEventListener("change", read));
+    // Elegir un color prende el efecto
+    els.outlineColor.addEventListener("input", () => { if (!els.outlineOn.checked) { els.outlineOn.checked = true; read(); } });
+    els.bgColor.addEventListener("input", () => { if (!els.bgOn.checked) { els.bgOn.checked = true; read(); } });
+    return syncUi;
+}
 
 function applyPalette(name) {
     const palette = PALETTES[state.mode][name];
@@ -1504,6 +1630,7 @@ function buildExtraTexts(focusIndex) {
     });
 
     placeTexts();
+    applyTextFx();
 }
 
 $("addExtraText").addEventListener("click", function () {
@@ -2066,7 +2193,8 @@ function collectDesign() {
         starDate: starDate.value,
         starTime: starTime.value,
         sky: { lines: showConstellations.checked, names: showConstellationNames.checked, grid: showGrid.checked },
-        signs: state.signs
+        signs: state.signs,
+        textFx: state.textFx
     };
 }
 
@@ -2075,6 +2203,14 @@ function applyDesign(d) {
     const checkIf = (input, value) => { if (typeof value === "boolean") input.checked = value; };
 
     if (d.place) state.place = d.place;
+    if (d.textFx && d.textFx.outline && d.textFx.bg) {
+        state.textFx = {
+            outline: Object.assign({}, state.textFx.outline, d.textFx.outline),
+            bg: Object.assign({}, state.textFx.bg, d.textFx.bg),
+            apply: d.textFx.apply === "titulo" ? "titulo" : "todos"
+        };
+        if (window.syncTextFxUi) window.syncTextFxUi();
+    }
     if (d.focus) state.focus = d.focus;
     if (d.marker) state.marker = d.marker;
     if (d.palette) state.palette = d.palette;
@@ -2243,10 +2379,11 @@ function renderMapOffscreen(cssWidth, cssHeight, pixelRatio, colors) {
 }
 
 // Dibuja texto centrado con espacio entre letras
-function drawSpacedText(ctx, text, centerX, centerY, spacing) {
+function drawSpacedText(ctx, text, centerX, centerY, spacing, stroke) {
+    const paint = stroke ? (t, x, y) => ctx.strokeText(t, x, y) : (t, x, y) => ctx.fillText(t, x, y);
     if (!spacing) {
         ctx.textAlign = "center";
-        ctx.fillText(text, centerX, centerY);
+        paint(text, centerX, centerY);
         return;
     }
     const chars = Array.from(text);
@@ -2256,7 +2393,7 @@ function drawSpacedText(ctx, text, centerX, centerY, spacing) {
     let x = centerX - total / 2;
     ctx.textAlign = "left";
     chars.forEach(function (c, i) {
-        ctx.fillText(c, x, centerY);
+        paint(c, x, centerY);
         x += widths[i] + spacing;
     });
 }
@@ -2338,9 +2475,9 @@ async function buildPosterCanvas(dpi) {
     for (const key in texts) {
         if (!texts[key]) continue;
         const style = textStyle(key);
-        ctx.fillStyle = textColors[key];
         ctx.font = `${style.weight} ${B * style.size}px "${textFamily(key)}", sans-serif`;
-        drawSpacedText(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing);
+        drawTextWithFx(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing,
+            B * style.size, textColors[key], fxTargets().includes(key));
     }
 
     // Signos (sol, ascendente, luna)
@@ -2358,7 +2495,7 @@ async function buildPosterCanvas(dpi) {
         ctx.save();
         ctx.translate(item.x * W, item.y * H);
         if (item.vertical) ctx.rotate(-Math.PI / 2);
-        drawSpacedText(ctx, text, 0, 0, B * extraStyle.spacing);
+        drawTextWithFx(ctx, text, 0, 0, B * extraStyle.spacing, B * extraStyle.size, colors.text, fxTargets().includes("extra"));
         ctx.restore();
     });
 
@@ -2773,6 +2910,8 @@ $("openGuide").addEventListener("click", function () {
    INICIO
 ========================= */
 
+window.syncTextFxUi = setupTextFx();
+
 (function init() {
     let startMode = "geo";
 
@@ -2802,6 +2941,8 @@ $("openGuide").addEventListener("click", function () {
     updateTitle();
     updateSubtitle();
     buildExtraTexts();
+    window.syncTextFxUi();
+    applyTextFx();
     syncSignSelects();
     updateSigns();
     updateCoordinatesVisibility();

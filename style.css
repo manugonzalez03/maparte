@@ -1681,3 +1681,46 @@ body.hide-poster:not(.admin) .poster {
     line-height: 1.4;
     color: #6B5A1E;
 }
+
+
+/* Efectos del texto (contorno y fondo) */
+.fx-block {
+    margin-top: 6px;
+    padding: 4px 12px 10px;
+    border: 1px solid #F1E3EA;
+    border-radius: 10px;
+    background: #FFFBFD;
+}
+
+.fx-check {
+    margin-top: 10px;
+}
+
+.fx-check input[type="color"] {
+    margin-left: auto;
+}
+
+.fx-options {
+    padding: 4px 0 2px 24px;
+}
+
+.fx-options label,
+#fxApplyRow label {
+    display: block;
+    margin: 8px 0 4px;
+    font-size: 12px;
+    color: #777777;
+}
+
+.fx-options input[type="range"] {
+    width: 100%;
+    accent-color: var(--rosa);
+}
+
+#fxApplyRow {
+    margin-top: 6px;
+}
+
+.poster-text.has-fx-outline {
+    paint-order: stroke fill;
+}
