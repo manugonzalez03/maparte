@@ -234,7 +234,13 @@ const state = {
     place: { lat: -43.2533, lng: -65.3094, name: "Trelew", region: "Chubut, Argentina" },
     timeZone: null,
     marker: { type: "none", lat: -43.2533, lng: -65.3094 },
-    extraTexts: [{ text: "", vertical: false }],   // textos libres
+    extraTexts: [{ text: "", angle: 0, stack: false, font: "" }],   // textos libres
+    // Cómo se ve cada texto: tipografía propia ("" = la de la lámina), giro en grados y letras apiladas
+    textLook: {
+        title: { font: "", angle: 0, stack: false },
+        subtitle: { font: "", angle: 0, stack: false },
+        coords: { font: "", angle: 0, stack: false }
+    },
     // Efectos del texto: contorno y fondo, con transparencia (alpha 0 a 1)
     textFx: {
         outline: { on: false, color: "#FFFFFF", width: "normal", alpha: 1 },
@@ -323,7 +329,8 @@ function capitalizeWords(text) {
 // Título automático (el nombre del lugar): en mayúsculas con las tipografías comunes,
 // solo con la primera letra en mayúscula con las cursivas
 function autoTitle(name) {
-    return isScriptFont() ? capitalizeWords(name) : String(name).toUpperCase();
+    const font = fontForLook("title", state.textLook.title);
+    return SCRIPT_FONTS.has(font) ? capitalizeWords(name) : String(name).toUpperCase();
 }
 
 function textStyle(key) {
@@ -334,6 +341,54 @@ function textStyle(key) {
 
 function textFamily(key) {
     return key === "coords" && isScriptFont() ? "Poppins" : currentFont();
+}
+
+/* ---------- Cada texto con su tipografía, su giro y letras apiladas ---------- */
+
+function newLook() {
+    return { font: "", angle: 0, stack: false };
+}
+
+// look: el de un texto fijo (título, subtítulo, coordenadas) o el de un texto libre
+function lookFor(key, index) {
+    if (key === "extra") return state.extraTexts[index] || newLook();
+    return state.textLook[key] || newLook();
+}
+
+// Tipografía de un texto: la suya, o la de la lámina
+function fontForLook(key, look) {
+    return (look && look.font) || textFamily(key);
+}
+
+// Tamaño, peso y separación según la tipografía de ese texto
+function styleForFont(key, font) {
+    const base = TEXT_STYLES[key];
+    if (!SCRIPT_FONTS.has(font)) return base;
+    return { size: base.size * (key === "title" ? 1.35 : 1.2), spacing: 0, weight: 400 };
+}
+
+// Aplica la tipografía, el giro y las letras apiladas a un texto de la vista previa
+function applyLook(el, key, look) {
+    const font = fontForLook(key, look);
+    const st = styleForFont(key, font);
+    const pb = (f) => `calc(var(--pb) * ${f})`;
+    el.style.fontFamily = `"${font}", sans-serif`;
+    el.style.fontSize = pb(st.size);
+    el.style.fontWeight = st.weight;
+    el.style.letterSpacing = pb(st.spacing);
+    // letter-spacing deja espacio después de la última letra: se compensa del otro lado
+    el.style.paddingLeft = look.stack ? "0" : pb(st.spacing);
+    el.style.paddingTop = look.stack ? pb(st.spacing) : "0";
+    el.style.writingMode = look.stack ? "vertical-rl" : "";
+    el.style.textOrientation = look.stack ? "upright" : "";
+    el.style.transform = `translate(-50%, -50%) rotate(${look.angle || 0}deg)`;
+}
+
+function applyAllLooks() {
+    applyLook(textElements.title, "title", state.textLook.title);
+    applyLook(textElements.subtitle, "subtitle", state.textLook.subtitle);
+    applyLook(textElements.coords, "coords", state.textLook.coords);
+    extraElements.forEach((el, i) => applyLook(el, "extra", state.extraTexts[i]));
 }
 
 function todayString() {
@@ -1275,6 +1330,7 @@ function updateCoordinatesVisibility() {
 function applyFont() {
     poster.style.setProperty("--font", `"${currentFont()}"`);
     poster.classList.toggle("script-font", isScriptFont());
+    applyAllLooks();
     updateTitle();
     requestSkyDraw();
 }
@@ -1337,6 +1393,7 @@ function makeDraggable(element, getPos, setPos) {
     let offsetY = 0;
 
     element.addEventListener("pointerdown", function (event) {
+        if (element.dataset.lookKey) selectLookTarget(element.dataset.lookKey);
         dragging = true;
         element.classList.add("dragging");
         element.setPointerCapture(event.pointerId);
@@ -1353,10 +1410,12 @@ function makeDraggable(element, getPos, setPos) {
         if (!dragging) return;
 
         const posterRect = poster.getBoundingClientRect();
-        // Un texto vertical ocupa su alto a lo ancho
-        const vertical = element.classList.contains("vertical");
-        const halfW = (vertical ? element.offsetHeight : element.offsetWidth) / 2;
-        const halfH = (vertical ? element.offsetWidth : element.offsetHeight) / 2;
+        // Un texto girado ocupa su caja girada
+        const m = /rotate\(([-\d.]+)deg\)/.exec(element.style.transform || "");
+        const a = ((m ? parseFloat(m[1]) : 0) * Math.PI) / 180;
+        const ow = element.offsetWidth, oh = element.offsetHeight;
+        const halfW = (Math.abs(ow * Math.cos(a)) + Math.abs(oh * Math.sin(a))) / 2;
+        const halfH = (Math.abs(ow * Math.sin(a)) + Math.abs(oh * Math.cos(a))) / 2;
 
         let x = event.clientX - posterRect.left - offsetX;
         let y = event.clientY - posterRect.top - offsetY;
@@ -1383,6 +1442,7 @@ function makeDraggable(element, getPos, setPos) {
 }
 
 for (const key in textElements) {
+    if (key !== "signs") textElements[key].dataset.lookKey = key;
     makeDraggable(textElements[key], () => state.textPos[key], (p) => { state.textPos[key] = p; });
 }
 resetTextPosition.addEventListener("click", resetTextPositions);
@@ -1545,7 +1605,7 @@ $("signWeight").addEventListener("change", function () {
 /* =========================
    TEXTOS LIBRES
    La gente puede sumar todos los textos que quiera; cada uno se
-   arrastra sobre la lámina y puede ir horizontal o vertical.
+   arrastra sobre la lámina y se puede girar o apilar (editor de cada texto).
 ========================= */
 
 const extraList = $("extraTextsList");
@@ -1576,11 +1636,13 @@ function buildExtraTexts(focusIndex) {
     state.extraTexts.forEach(function (item, i) {
         // En la lámina
         const el = document.createElement("p");
-        el.className = "poster-text poster-extra" + (item.vertical ? " vertical" : "");
+        el.className = "poster-text poster-extra";
+        el.dataset.lookKey = "extra:" + i;
         el.textContent = item.text;
         el.hidden = !item.text.trim();
         el.style.color = color;
         posterInfo.insertBefore(el, textElements.coords);
+        applyLook(el, "extra", item);
         makeDraggable(el, () => state.extraTexts[i], (p) => { state.extraTexts[i].x = p.x; state.extraTexts[i].y = p.y; });
         extraElements.push(el);
 
@@ -1597,18 +1659,7 @@ function buildExtraTexts(focusIndex) {
             item.text = input.value;
             el.textContent = input.value;
             el.hidden = !input.value.trim();
-            scheduleSave();
-        });
-
-        const turn = document.createElement("button");
-        turn.type = "button";
-        turn.className = "extra-turn" + (item.vertical ? " active" : "");
-        turn.textContent = item.vertical ? "↕" : "↔";
-        turn.title = item.vertical ? "Vertical (tocá para ponerlo horizontal)" : "Horizontal (tocá para ponerlo vertical)";
-        turn.setAttribute("aria-label", turn.title);
-        turn.addEventListener("click", function () {
-            item.vertical = !item.vertical;
-            buildExtraTexts();
+            buildLookTargets();
             scheduleSave();
         });
 
@@ -1624,22 +1675,122 @@ function buildExtraTexts(focusIndex) {
             scheduleSave();
         });
 
-        row.append(input, turn, remove);
+        row.append(input, remove);
         extraList.appendChild(row);
         if (focusIndex === i) setTimeout(() => input.focus(), 0);
     });
 
     placeTexts();
     applyTextFx();
+    buildLookTargets();
 }
 
 $("addExtraText").addEventListener("click", function () {
     const i = state.extraTexts.length;
     const p = extraDefaultPosition(i);
-    state.extraTexts.push({ text: "", x: p.x, y: p.y, vertical: false });
+    state.extraTexts.push({ text: "", x: p.x, y: p.y, angle: 0, stack: false, font: "" });
     buildExtraTexts(i);
     scheduleSave();
 });
+
+
+/* ---------- Editor de cada texto: tipografía, giro y letras apiladas ---------- */
+
+const lookTargetSelect = $("lookTarget");
+const lookFont = $("lookFont");
+const lookAngle = $("lookAngle");
+const lookAngleValue = $("lookAngleValue");
+const lookStack = $("lookStack");
+let lookTarget = "title";
+
+function parseLookKey(k) {
+    if (k.startsWith("extra:")) return { key: "extra", index: Number(k.slice(6)) };
+    return { key: k, index: 0 };
+}
+
+function currentLook() {
+    const t = parseLookKey(lookTarget);
+    return lookFor(t.key, t.index);
+}
+
+function buildLookTargets() {
+    if (!lookTargetSelect) return;
+    const short = (txt) => { txt = String(txt || "").trim(); return txt.length > 22 ? txt.slice(0, 21) + "…" : txt; };
+    const options = [["title", "Título" + (titleInput.value.trim() ? " · " + short(titleInput.value) : "")]];
+    options.push(["subtitle", "Subtítulo" + (subtitleInput.value.trim() ? " · " + short(subtitleInput.value) : "")]);
+    options.push(["coords", state.mode === "star" ? "Coordenadas" : "Coordenadas"]);
+    state.extraTexts.forEach(function (item, i) {
+        options.push(["extra:" + i, "Texto " + (i + 1) + (item.text.trim() ? " · " + short(item.text) : "")]);
+    });
+    if (!options.some((o) => o[0] === lookTarget)) lookTarget = "title";
+    lookTargetSelect.innerHTML = "";
+    options.forEach(function ([value, label]) {
+        const o = document.createElement("option");
+        o.value = value;
+        o.textContent = label;
+        lookTargetSelect.appendChild(o);
+    });
+    lookTargetSelect.value = lookTarget;
+    syncLookUi();
+}
+
+function syncLookUi() {
+    const look = currentLook();
+    lookFont.value = look.font || "";
+    lookAngle.value = look.angle || 0;
+    lookAngleValue.textContent = Math.round(look.angle || 0) + "°";
+    lookStack.checked = !!look.stack;
+    document.querySelectorAll("[data-angle]").forEach((b) => b.classList.toggle("active", Number(b.dataset.angle) === Math.round(look.angle || 0)));
+}
+
+function selectLookTarget(k) {
+    lookTarget = k;
+    if (lookTargetSelect) lookTargetSelect.value = k;
+    syncLookUi();
+}
+
+// Si al girar o apilar un texto se sale de la lámina, se lo corre hacia adentro
+function keepLookTargetInside() {
+    const t = parseLookKey(lookTarget);
+    const el = t.key === "extra" ? extraElements[t.index] : textElements[t.key];
+    const pos = t.key === "extra" ? state.extraTexts[t.index] : state.textPos && state.textPos[t.key];
+    if (!el || !pos || el.hidden) return;
+    const W = poster.clientWidth, H = poster.clientHeight;
+    const a = ((currentLook().angle || 0) * Math.PI) / 180;
+    const ow = el.offsetWidth, oh = el.offsetHeight;
+    const halfW = Math.min(W / 2, (Math.abs(ow * Math.cos(a)) + Math.abs(oh * Math.sin(a))) / 2);
+    const halfH = Math.min(H / 2, (Math.abs(ow * Math.sin(a)) + Math.abs(oh * Math.cos(a))) / 2);
+    pos.x = Math.max(halfW, Math.min(pos.x * W, W - halfW)) / W;
+    pos.y = Math.max(halfH, Math.min(pos.y * H, H - halfH)) / H;
+}
+
+function lookChanged() {
+    applyAllLooks();
+    keepLookTargetInside();
+    if (lookTarget === "title") {
+        // Si el título es el nombre del lugar, se acomoda a la tipografía (cursiva sin mayúsculas)
+        const current = titleInput.value.trim();
+        if (current && state.place && current.toUpperCase() === String(state.place.name).toUpperCase()) {
+            titleInput.value = autoTitle(state.place.name);
+            updateTitle();
+        }
+    }
+    placeTexts();
+    syncLookUi();
+    scheduleSave();
+}
+
+if (lookTargetSelect) {
+    lookTargetSelect.addEventListener("change", function () { selectLookTarget(this.value); });
+    lookFont.addEventListener("change", function () { currentLook().font = this.value; lookChanged(); });
+    lookAngle.addEventListener("input", function () { currentLook().angle = parseFloat(this.value); lookChanged(); });
+    lookStack.addEventListener("change", function () { currentLook().stack = this.checked; lookChanged(); });
+    document.querySelectorAll("[data-angle]").forEach(function (b) {
+        b.addEventListener("click", function () { currentLook().angle = Number(b.dataset.angle); lookChanged(); });
+    });
+    titleInput.addEventListener("input", buildLookTargets);
+    subtitleInput.addEventListener("input", buildLookTargets);
+}
 
 
 
@@ -2122,7 +2273,8 @@ function applyPreset(name) {
     }
 
     titleInput.value = preset.christmas ? `NAVIDAD ${starDate.value.slice(0, 4)}` : preset.title;
-    state.extraTexts = [{ text: preset.extra, vertical: false }];
+    state.extraTexts = [{ text: preset.extra, angle: 0, stack: false, font: "" }];
+    state.textLook = { title: newLook(), subtitle: newLook(), coords: newLook() };
     updateTitle();
     buildExtraTexts();
 
@@ -2182,7 +2334,8 @@ function collectDesign() {
         titleFree: true,
         subtitle: subtitleInput.value,
         subtitleCustom: state.subtitleCustom,
-        extraTexts: state.extraTexts.map((t) => ({ text: t.text, x: t.x, y: t.y, vertical: !!t.vertical })),
+        extraTexts: state.extraTexts.map((t) => ({ text: t.text, x: t.x, y: t.y, angle: t.angle || 0, stack: !!t.stack, font: t.font || "" })),
+        textLook: state.textLook,
         photo: { enabled: state.photo.enabled, side: state.photo.side, zoom: state.photo.zoom, ox: state.photo.ox, oy: state.photo.oy },
         font: currentFont(),
         showCoords: showCoordinates.checked,
@@ -2211,6 +2364,11 @@ function applyDesign(d) {
         };
         if (window.syncTextFxUi) window.syncTextFxUi();
     }
+    const looks = d.textLook || {};
+    ["title", "subtitle", "coords"].forEach(function (k) {
+        const l = looks[k] || {};
+        state.textLook[k] = { font: String(l.font || ""), angle: Number(l.angle) || 0, stack: !!l.stack };
+    });
     if (d.focus) state.focus = d.focus;
     if (d.marker) state.marker = d.marker;
     if (d.palette) state.palette = d.palette;
@@ -2233,11 +2391,13 @@ function applyDesign(d) {
     if (!d.titleFree && d.title && !SCRIPT_FONTS.has(d.font)) titleInput.value = d.title.toUpperCase();
     setIf(subtitleInput, d.subtitle);
     if (Array.isArray(d.extraTexts)) {
-        state.extraTexts = d.extraTexts.map((t) => ({ text: String(t.text || ""), x: t.x, y: t.y, vertical: !!t.vertical }));
+        // Diseños de antes: "vertical" era girar -90°
+        state.extraTexts = d.extraTexts.map((t) => ({ text: String(t.text || ""), x: t.x, y: t.y,
+            angle: typeof t.angle === "number" ? t.angle : (t.vertical ? -90 : 0), stack: !!t.stack, font: String(t.font || "") }));
     } else if (d.extra !== undefined) {
         // Diseños de antes: un solo "texto extra"
         const pos = d.textPos && d.textPos.extra ? d.textPos.extra : {};
-        state.extraTexts = [{ text: String(d.extra || ""), x: pos.x, y: pos.y, vertical: false }];
+        state.extraTexts = [{ text: String(d.extra || ""), x: pos.x, y: pos.y, angle: 0, stack: false, font: "" }];
     }
     if (d.photo) {
         Object.assign(state.photo, d.photo, { img: null, keepFraming: !!d.photo.enabled });
@@ -2399,12 +2559,62 @@ function drawSpacedText(ctx, text, centerX, centerY, spacing, stroke) {
 }
 
 async function loadFonts(B) {
-    const family = currentFont();
-    await Promise.all([
-        document.fonts.load(`700 ${Math.round(B * 0.06)}px "${family}"`),
-        document.fonts.load(`500 ${Math.round(B * 0.02)}px "${family}"`),
-        document.fonts.load(`400 ${Math.round(B * 0.02)}px "${family}"`)
-    ]);
+    const families = new Set([currentFont(), "Poppins"]);
+    ["title", "subtitle", "coords"].forEach((k) => families.add(fontForLook(k, state.textLook[k])));
+    state.extraTexts.forEach((t) => families.add(fontForLook("extra", t)));
+    const loads = [];
+    families.forEach(function (family) {
+        loads.push(document.fonts.load(`700 ${Math.round(B * 0.06)}px "${family}"`));
+        loads.push(document.fonts.load(`500 ${Math.round(B * 0.02)}px "${family}"`));
+        loads.push(document.fonts.load(`400 ${Math.round(B * 0.02)}px "${family}"`));
+    });
+    await Promise.all(loads);
+}
+
+// Letras una debajo de otra, centradas en (0, 0), con los mismos efectos que el texto normal
+function drawStackedWithFx(ctx, text, spacing, fontPx, color, withFx) {
+    const fx = state.textFx;
+    const chars = Array.from(text);
+    const step = fontPx + spacing;
+    const total = step * chars.length;
+    const y0 = -total / 2 + step / 2;
+    ctx.textAlign = "center";
+    if (withFx && fx.bg.on) {
+        const width = Math.max(...chars.map((c) => ctx.measureText(c).width), fontPx * 0.6);
+        const w = width + fontPx * FX_BG_PAD.x * 2;
+        const h = total + fontPx * FX_BG_PAD.y * 2;
+        ctx.save();
+        ctx.fillStyle = fxRgba(fx.bg.color, fx.bg.alpha);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, fontPx * FX_BG_PAD.radius);
+        else ctx.rect(-w / 2, -h / 2, w, h);
+        ctx.fill();
+        ctx.restore();
+    }
+    if (withFx && fx.outline.on) {
+        ctx.save();
+        ctx.strokeStyle = fxRgba(fx.outline.color, fx.outline.alpha);
+        ctx.lineWidth = fontPx * FX_OUTLINE_EM[fx.outline.width] * 2;
+        ctx.lineJoin = "round";
+        ctx.miterLimit = 2;
+        chars.forEach((c, i) => ctx.strokeText(c, 0, y0 + i * step));
+        ctx.restore();
+    }
+    ctx.fillStyle = color;
+    chars.forEach((c, i) => ctx.fillText(c, 0, y0 + i * step));
+}
+
+// Un texto de la lámina final: su tipografía, su giro y, si va, letras apiladas
+function drawLookText(ctx, text, key, look, x, y, B, color, withFx) {
+    const font = fontForLook(key, look);
+    const st = styleForFont(key, font);
+    ctx.save();
+    ctx.font = `${st.weight} ${B * st.size}px "${font}", sans-serif`;
+    ctx.translate(x, y);
+    ctx.rotate(((look.angle || 0) * Math.PI) / 180);
+    if (look.stack) drawStackedWithFx(ctx, text, B * st.spacing, B * st.size, color, withFx);
+    else drawTextWithFx(ctx, text, 0, 0, B * st.spacing, B * st.size, color, withFx);
+    ctx.restore();
 }
 
 async function buildPosterCanvas(dpi) {
@@ -2474,10 +2684,8 @@ async function buildPosterCanvas(dpi) {
 
     for (const key in texts) {
         if (!texts[key]) continue;
-        const style = textStyle(key);
-        ctx.font = `${style.weight} ${B * style.size}px "${textFamily(key)}", sans-serif`;
-        drawTextWithFx(ctx, texts[key], state.textPos[key].x * W, state.textPos[key].y * H, B * style.spacing,
-            B * style.size, textColors[key], fxTargets().includes(key));
+        drawLookText(ctx, texts[key], key, state.textLook[key], state.textPos[key].x * W, state.textPos[key].y * H,
+            B, textColors[key], fxTargets().includes(key));
     }
 
     // Signos (sol, ascendente, luna)
@@ -2485,18 +2693,11 @@ async function buildPosterCanvas(dpi) {
         drawSigns(ctx, state.textPos.signs.x * W, state.textPos.signs.y * H, B, colors.signs);
     }
 
-    // Textos libres (horizontales o verticales)
-    const extraStyle = textStyle("extra");
-    ctx.fillStyle = colors.text;
-    ctx.font = `${extraStyle.weight} ${B * extraStyle.size}px "${family}", sans-serif`;
+    // Textos libres (cada uno con su giro y su tipografía)
     state.extraTexts.forEach(function (item) {
         const text = (item.text || "").trim();
         if (!text) return;
-        ctx.save();
-        ctx.translate(item.x * W, item.y * H);
-        if (item.vertical) ctx.rotate(-Math.PI / 2);
-        drawTextWithFx(ctx, text, 0, 0, B * extraStyle.spacing, B * extraStyle.size, colors.text, fxTargets().includes("extra"));
-        ctx.restore();
+        drawLookText(ctx, text, "extra", item, item.x * W, item.y * H, B, colors.text, fxTargets().includes("extra"));
     });
 
     // 4. Crédito obligatorio de OpenStreetMap (solo mapa geográfico)

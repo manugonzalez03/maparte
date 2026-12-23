@@ -1728,3 +1728,59 @@ body.hide-poster:not(.admin) .poster {
 .poster-text.has-fx-outline {
     paint-order: stroke fill;
 }
+
+
+/* Editor de cada texto: tipografía, giro y letras apiladas */
+.look-block {
+    padding: 12px;
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.look-block > label:not(.checkbox) {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 13px;
+}
+
+.look-block > label:first-child {
+    margin-top: 0;
+}
+
+.look-block .drag-help {
+    margin: 4px 0 0;
+}
+
+.look-block input[type="range"] {
+    width: 100%;
+}
+
+.angle-buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.angle-buttons button {
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--gris-borde);
+    border-radius: 8px;
+    background: #ffffff;
+    color: #555555;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.angle-buttons button:hover,
+.angle-buttons button.active {
+    border-color: var(--rosa);
+    background: var(--rosa-claro);
+    color: var(--rosa);
+}
+
+.look-stack {
+    margin-top: 12px;
+}

@@ -554,9 +554,8 @@
                     <label class="spaced-label">Más textos</label>
                     <div id="extraTextsList" class="extra-list"></div>
                     <button type="button" id="addExtraText" class="add-text-button">+ Agregar otro texto</button>
-                    <p class="drag-help">Con ↔ / ↕ cambiás cada texto a horizontal o vertical.</p>
 
-                    <label for="fontFamily" class="spaced-label">Tipografía</label>
+                    <label for="fontFamily" class="spaced-label">Tipografía de la lámina</label>
 
                     <select id="fontFamily" class="custom-select">
                         <option value="Poppins">Poppins · moderna</option>
@@ -567,6 +566,40 @@
                         <option value="Great Vibes">Great Vibes · cursiva elegante</option>
                         <option value="Dancing Script">Dancing Script · cursiva manuscrita</option>
                     </select>
+
+                    <label class="spaced-label">Cada texto a tu gusto</label>
+                    <div class="look-block">
+                        <label for="lookTarget">Texto</label>
+                        <select id="lookTarget" class="custom-select"></select>
+                        <p class="drag-help">También lo elegís tocándolo en la lámina.</p>
+
+                        <label for="lookFont">Tipografía</label>
+                        <select id="lookFont" class="custom-select">
+                            <option value="">La misma de la lámina</option>
+                            <option value="Poppins">Poppins · moderna</option>
+                            <option value="Montserrat">Montserrat · geométrica</option>
+                            <option value="Josefin Sans">Josefin Sans · elegante</option>
+                            <option value="Playfair Display">Playfair Display · clásica</option>
+                            <option value="Cormorant Garamond">Cormorant Garamond · romántica</option>
+                            <option value="Great Vibes">Great Vibes · cursiva elegante</option>
+                            <option value="Dancing Script">Dancing Script · cursiva manuscrita</option>
+                        </select>
+
+                        <label for="lookAngle">Giro <span id="lookAngleValue">0°</span></label>
+                        <input type="range" id="lookAngle" min="-180" max="180" step="1" value="0">
+                        <div class="angle-buttons">
+                            <button type="button" data-angle="0" title="Derecho">—</button>
+                            <button type="button" data-angle="-45" title="Diagonal hacia arriba">⟋</button>
+                            <button type="button" data-angle="45" title="Diagonal hacia abajo">⟍</button>
+                            <button type="button" data-angle="-90" title="Vertical, se lee de abajo hacia arriba">↑</button>
+                            <button type="button" data-angle="90" title="Vertical, se lee de arriba hacia abajo">↓</button>
+                        </div>
+
+                        <label class="checkbox look-stack">
+                            <input type="checkbox" id="lookStack">
+                            <span>Letras una debajo de otra</span>
+                        </label>
+                    </div>
 
                     <div class="color-grid">
 
